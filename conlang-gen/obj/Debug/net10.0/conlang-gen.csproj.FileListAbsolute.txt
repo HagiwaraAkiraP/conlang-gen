@@ -1,0 +1,14 @@
+C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\obj\Debug\net10.0\conlang-gen.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\obj\Debug\net10.0\conlang-gen.AssemblyInfoInputs.cache
+C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\obj\Debug\net10.0\conlang-gen.AssemblyInfo.cs
+C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\obj\Debug\net10.0\conlang-gen.csproj.CoreCompileInputs.cache
+C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\bin\Debug\net10.0\conlang-gen.exe
+C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\bin\Debug\net10.0\conlang-gen.deps.json
+C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\bin\Debug\net10.0\conlang-gen.runtimeconfig.json
+C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\bin\Debug\net10.0\conlang-gen.dll
+C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\bin\Debug\net10.0\conlang-gen.pdb
+C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\obj\Debug\net10.0\conlang-gen.dll
+C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\obj\Debug\net10.0\refint\conlang-gen.dll
+C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\obj\Debug\net10.0\conlang-gen.pdb
+C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\obj\Debug\net10.0\conlang-gen.genruntimeconfig.cache
+C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\obj\Debug\net10.0\ref\conlang-gen.dll
