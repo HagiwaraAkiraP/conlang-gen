@@ -12,3 +12,4 @@ C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\obj\Debug\net10.0\refint
 C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\obj\Debug\net10.0\conlang-gen.pdb
 C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\obj\Debug\net10.0\conlang-gen.genruntimeconfig.cache
 C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\obj\Debug\net10.0\ref\conlang-gen.dll
+C:\Users\akira\Documents\GitHub\conlang-gen\conlang-gen\obj\Debug\net10.0\conlang-gen.sourcelink.json
