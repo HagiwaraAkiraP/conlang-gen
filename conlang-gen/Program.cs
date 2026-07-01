@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Xml.Serialization;
@@ -33,10 +34,11 @@ namespace conlang_gen
         third
     }
 
-    enum Pluralisation
+    enum Plurality
     {
         singular,
-        plural
+        plural,
+        NULL
     }
 
     enum Gender
@@ -44,7 +46,14 @@ namespace conlang_gen
         neuter,
         epicene, //gender neutral
         feminine,
-        masculine
+        masculine,
+        NULL
+    }
+
+    enum Case
+    {
+        nominative,
+        accusative
     }
 
     enum GrammaticalMeaning
@@ -63,6 +72,7 @@ namespace conlang_gen
         //mood
         indicative,
         conditional,
+        obligative,
 
         //evidential
         directKnowedledge,
@@ -84,7 +94,76 @@ namespace conlang_gen
 
         //case
         nominative,
-        accustative
+        accusative,
+
+        possessive
+    }
+
+    enum WordOrder
+    {
+        SVO,
+        SOV,
+        VOS,
+        VSO,
+        OVS,
+        OSV
+    }
+
+    enum WordType
+    {
+        noun,
+        pronoun,
+        propernoun,
+        verb,
+        conjunction,
+        adverb,
+        adjective,
+        positional
+    }
+
+    //noun phrase enums
+    enum Definiteness
+    {
+        definite,
+        indefinite,
+        NULL
+    }
+
+    //plurality
+    //gender
+    //case
+
+    //verb phrase enums
+    enum Aspect
+    {
+        continuous,
+        perfective,
+        NULL
+    }
+
+    enum Modality
+    {
+        indicative,
+        conditional,
+        obligative,
+        NULL
+    }
+    enum Tense
+    {
+        past,
+        notPast,
+        present,
+        future,
+        notFuture,
+        NULL
+    }
+
+    struct Word()
+    {
+        public string symbol = "";
+        public string meaning = "";
+
+        public WordType type;
     }
 
     struct Consonant()
@@ -120,6 +199,7 @@ namespace conlang_gen
         //mood
         public bool indicative = true; //always true
         public bool conditional = false;
+        public bool obligative = false;
 
         //evidentiality
         public bool directKnowledge = false;
@@ -145,12 +225,35 @@ namespace conlang_gen
         //cases
         public bool nominative = true; //always true
         public bool accusative = true; //always true
+
+        public bool possessive = true; //always true
+    }
+
+    struct VerbPhraseRules() //this is very simplified verb phrase rules as the generator can only currently handle verb and noun phrases
+    {
+        public bool auxPlacementPre;
+        public bool auxPlacementPost;
+
+        public bool adverbPlacementPre;
+        public bool adverbPlacementPost;
+    }
+
+    struct NounPhraseRules()
+    {
+        public bool auxPlacementPre;
+        public bool auxPlacementPost;
+
+        public bool adjectivePlacementPre;
+        public bool adjectivePlacementPost;
+
+        public bool positionalPre;
+        public bool positionalPost;
     }
 
     struct Pronoun()
     {
         public POV pov;
-        public Pluralisation pluralType;
+        public Plurality pluralType;
         public Gender gender;
     }
 
@@ -170,11 +273,42 @@ namespace conlang_gen
         public List<GrammaticalMeaning> grammaticalMeanings = new List<GrammaticalMeaning>();
     }
 
+    struct VerbPhrase()
+    {
+        public string symbol = "";
+
+        public string verb = "";
+        public string adverb = "";
+        //public List<string> adverbs = new List<string>();
+    }
+
+    struct NounPhrase()
+    {
+        public string symbol = "";
+        public Case grammaticalCase;
+
+        public string noun = "";
+        public string positional = "";
+        public string adjective = "";
+        //public List<string> adjectives = new List<string>();
+    }
+
+    struct Clause()
+    {
+        public string symbol = "";
+
+        public string conjunction = "";
+        public string nominative;
+        public string accusative;
+        public string verbPhrase;
+    }
+    
     internal class Program
     {
-        static int seed = 1;
-        static Random random = new Random();
-        //static Random random = new Random(seed); //defined seed
+        static Random random1 = new Random();
+        static int seed = random1.Next();
+        //static Random random = new Random();
+        static Random random = new Random(seed); //defined seed
 
         static List<Consonant> consonantInventory = new List<Consonant>();
         static List<Vowel> vowelInventory = new List<Vowel>();
@@ -185,8 +319,22 @@ namespace conlang_gen
         static List<Affix> affixes = new List<Affix>();
         static List<Auxillary> auxillaries = new List<Auxillary>();
 
+        static List<Word> nouns = new List<Word>();
+        static List<Word> pronouns = new List<Word>();
+        static List<Word> propernouns = new List<Word>();
+        static List<Word> verbs = new List<Word>();
+        static List<Word> conjunctions = new List<Word>();
+        static List<Word> adverbs = new List<Word>();
+        static List<Word> adjectives = new List<Word>();
+        static List<Word> positionals = new List<Word>();
+
         static VerbRules verbRules = new VerbRules();
         static NounRules nounRules = new NounRules();
+
+        static VerbPhraseRules verbPhraseRules = new VerbPhraseRules();
+        static NounPhraseRules nounPhraseRules = new NounPhraseRules();
+
+        static WordOrder wordOrder;
 
         //syllable rules
         //onset
@@ -235,6 +383,7 @@ namespace conlang_gen
         static void Main()
         {
             Console.WriteLine("Hello World");
+            Console.WriteLine("Seed: " + seed);
 
             //phonology
             CreateSoundInventory();
@@ -244,6 +393,98 @@ namespace conlang_gen
             //morphology & syntax
             CreateVerbRules();
             CreateNounRules();
+
+            CreateVerbPhraseRules();
+            CreateNounPhraseRules();
+            CreateWordOrderRules();
+
+            FileStream stream = new FileStream("C:\\Users\\akira\\Documents\\GitHub\\conlang-gen\\conlang-gen\\results\\results.txt", FileMode.Append);
+
+            //creating
+            //CreateWord("dog", WordType.noun, false);
+
+            //CreateNounPhrase("dog", Case.nominative, "big", "", Definiteness.definite, Plurality.singular, Gender.neuter, false);
+            //CreatePossessiveNounPhrase("cat", Case.nominative, CreateNounPhrase("bone", Case.nominative, "tasty"), "small", "", Definiteness.indefinite, Plurality.plural, Gender.feminine);
+
+            //CreateVerbPhrase("run", "quickly", Tense.present, Modality.NULL, Aspect.NULL);
+
+            //And the poor brother should rejoice in God's exaltation
+            NounPhrase nom = CreateNounPhrase("brother", Case.nominative, "poor", "", Definiteness.definite, Plurality.singular, Gender.masculine, false);
+            NounPhrase acc = CreatePossessiveNounPhrase("God", Case.accusative, CreateNounPhrase("exaltation", Case.nominative), "", "in", Definiteness.NULL, Plurality.NULL, Gender.masculine);
+            VerbPhrase verb = CreateVerbPhrase("rejoice", "", Tense.present, Modality.obligative);
+
+            Clause clause1 = CreateClause("and", nom.symbol, acc.symbol, verb.symbol);
+
+            //And the rich brother should rejoice.
+            nom = CreateNounPhrase("brother", Case.nominative, "rich", "", Definiteness.definite, Plurality.singular, Gender.masculine, false);
+            verb = CreateVerbPhrase("rejoice", "", Tense.present, Modality.obligative);
+
+            Clause clause2 = CreateClause("and", nom.symbol, "", verb.symbol);
+
+            //Because he needs God.
+            nom = CreateNounPhrase("third person pronoun", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.masculine, false);
+            acc = CreateNounPhrase("God", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.masculine, false);
+            verb = CreateVerbPhrase("need", "", Tense.present);
+
+            Clause clause3 = CreateClause("because", nom.symbol, acc.symbol, verb.symbol);
+
+            Console.WriteLine();
+            Console.WriteLine("And the poor brother should rejoice in God's exaltation. And the rich brother should rejoice. Because he needs God.");
+            Console.WriteLine(clause1.symbol + " " + clause2.symbol + " " + clause3.symbol);
+
+
+
+
+
+            //The fisherwoman is fishing in the lake near her house.
+            nom = CreateNounPhrase("one who fishes", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
+            verb = CreateVerbPhrase("fish", "", Tense.present, Modality.NULL, Aspect.continuous);
+            NounPhrase appendVerb = CreateNounPhrase("lake", Case.nominative, "", "in", Definiteness.definite, Plurality.singular);
+            NounPhrase appendVerb2 = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("house", Case.nominative), "small", "near", Definiteness.NULL, Plurality.NULL, Gender.feminine);
+            Clause clause4 = CreateClause("", nom.symbol, acc.symbol, verb.symbol + " " + appendVerb.symbol + " " + appendVerb2.symbol);
+
+            //She caught nine fish.
+            nom = CreateNounPhrase("third person pronoun", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
+            acc = CreateNounPhrase("fish", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.feminine, false);
+            verb = CreateVerbPhrase("catch", "", Tense.past);
+            Clause clause5 = CreateClause("", nom.symbol, acc.symbol, verb.symbol);
+
+            //Three were rotting.
+            nom = CreateNounPhrase("three", Case.nominative, "", "", Definiteness.NULL, Plurality.plural, Gender.feminine, false);
+            verb = CreateVerbPhrase("rot", "", Tense.past, Modality.NULL, Aspect.continuous);
+            Clause clause6 = CreateClause("", nom.symbol, "", verb.symbol);
+
+            //Five were aberrant.
+            nom = CreateNounPhrase("five", Case.nominative, "", "", Definiteness.NULL, Plurality.plural, Gender.feminine, false);
+            verb = CreateVerbPhrase("aberrant", "", Tense.past);
+            Clause clause7 = CreateClause("", nom.symbol, "", verb.symbol);
+
+            //One was healthy.
+            nom = CreateNounPhrase("one", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.feminine, false);
+            verb = CreateVerbPhrase("healthy", "", Tense.past);
+            Clause clause8 = CreateClause("", nom.symbol, "", verb.symbol);
+
+            //The fisherwoman must catch a larger amount of fish.
+            nom = CreateNounPhrase("one who fishes", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
+            acc = CreateNounPhrase("amount", Case.nominative, "larger", "", Definiteness.indefinite, Plurality.singular, Gender.neuter, false);
+            NounPhrase appendNoun = CreateNounPhrase("fish", Case.nominative, "", "of", Definiteness.NULL, Plurality.plural);
+            verb = CreateVerbPhrase("catch", "", Tense.future, Modality.obligative);
+            Clause clause9 = CreateClause("", nom.symbol, acc.symbol + " " + appendNoun.symbol, verb.symbol);
+
+            //Or her hungry children will starve.
+            nom = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("child", Case.nominative, "hungry", "", Definiteness.NULL, Plurality.plural), "", "", Definiteness.definite, Plurality.singular, Gender.feminine);
+            verb = CreateVerbPhrase("starve", "", Tense.future, Modality.conditional);
+            Clause clause10 = CreateClause("or", nom.symbol, "", verb.symbol);
+
+            Console.WriteLine();
+            Console.WriteLine("The fisherwoman is fishing in the lake near her house. She caught nine fish. Three were rotting. Five were aberrant. One was healthy. The fisherwoman must catch a larger amount of fish. Or her children will starve.");
+            Console.WriteLine(clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol);
+            
+            using (StreamWriter sw = new StreamWriter(stream))
+            {
+                sw.WriteLine(seed + ": " + clause1.symbol + " " + clause2.symbol + " " + clause3.symbol);
+                sw.WriteLine(seed + ": " + clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol);
+            }
         }
 
         //phonotactics and phonology
@@ -293,8 +534,8 @@ namespace conlang_gen
                 }
             }
 
-            //choose a number of vowels (1 to 6)
-            int noVowels = random.Next(1, 7);
+            //choose a number of vowels (2 to 6)
+            int noVowels = random.Next(2, 7);
             Console.WriteLine("noVowels = " + noVowels);
 
             //choose that number of random vowels
@@ -493,7 +734,7 @@ namespace conlang_gen
                 globalVowelInventory[3].symbol = "o";
                 globalVowelInventory[3].altSymbol = "o";
 
-                globalVowelInventory[4].symbol = "oo";
+                globalVowelInventory[4].symbol = "ó";
                 globalVowelInventory[4].altSymbol = "u";
 
                 globalVowelInventory[5].symbol = "u";
@@ -875,6 +1116,7 @@ namespace conlang_gen
             //mood = reality of action
             //indicative = a factual statement (He works at that shop, He used to work at that shop, He will work at that shop)
             verbRules.conditional = SetRuleRandom(); //conditional (he would go)
+            verbRules.obligative = SetRuleRandom(); //he should go
 
             //evidentiality = evidence of action
             if(SetRuleRandom())
@@ -889,8 +1131,6 @@ namespace conlang_gen
             //how is tense indicated?
             bool affix = false;
             bool aux = false;
-
-            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
 
             CreateTenseInfo();
 
@@ -908,7 +1148,7 @@ namespace conlang_gen
                 {
                     if (affix)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.present);
                         meaning.Add(GrammaticalMeaning.continuous);
 
@@ -916,7 +1156,7 @@ namespace conlang_gen
                     }
                     else if (aux)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.present);
                         meaning.Add(GrammaticalMeaning.continuous);
 
@@ -928,7 +1168,7 @@ namespace conlang_gen
                 {
                     if (affix)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.present);
                         meaning.Add(GrammaticalMeaning.continuous);
 
@@ -936,7 +1176,7 @@ namespace conlang_gen
                     }
                     else if (aux)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.present);
                         meaning.Add(GrammaticalMeaning.continuous);
 
@@ -948,7 +1188,7 @@ namespace conlang_gen
                 {
                     if (affix)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.present);
                         meaning.Add(GrammaticalMeaning.continuous);
 
@@ -956,7 +1196,7 @@ namespace conlang_gen
                     }
                     else if (aux)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.present);
                         meaning.Add(GrammaticalMeaning.continuous);
 
@@ -968,7 +1208,7 @@ namespace conlang_gen
                 {
                     if (affix)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.past);
                         meaning.Add(GrammaticalMeaning.continuous);
 
@@ -976,7 +1216,7 @@ namespace conlang_gen
                     }
                     else if (aux)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.past);
                         meaning.Add(GrammaticalMeaning.continuous);
 
@@ -988,7 +1228,7 @@ namespace conlang_gen
                 {
                     if (affix)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.future);
                         meaning.Add(GrammaticalMeaning.continuous);
 
@@ -996,7 +1236,7 @@ namespace conlang_gen
                     }
                     else if (aux)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.future);
                         meaning.Add(GrammaticalMeaning.continuous);
 
@@ -1018,7 +1258,7 @@ namespace conlang_gen
                 {
                     if (affix)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.present);
                         meaning.Add(GrammaticalMeaning.perfective);
 
@@ -1026,7 +1266,7 @@ namespace conlang_gen
                     }
                     else if (aux)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.present);
                         meaning.Add(GrammaticalMeaning.perfective);
 
@@ -1038,7 +1278,7 @@ namespace conlang_gen
                 {
                     if (affix)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.present);
                         meaning.Add(GrammaticalMeaning.perfective);
 
@@ -1046,7 +1286,7 @@ namespace conlang_gen
                     }
                     else if (aux)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.present);
                         meaning.Add(GrammaticalMeaning.perfective);
 
@@ -1058,7 +1298,7 @@ namespace conlang_gen
                 {
                     if (affix)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.present);
                         meaning.Add(GrammaticalMeaning.perfective);
 
@@ -1066,7 +1306,7 @@ namespace conlang_gen
                     }
                     else if (aux)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.present);
                         meaning.Add(GrammaticalMeaning.perfective);
 
@@ -1078,7 +1318,7 @@ namespace conlang_gen
                 {
                     if (affix)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.past);
                         meaning.Add(GrammaticalMeaning.perfective);
 
@@ -1086,7 +1326,7 @@ namespace conlang_gen
                     }
                     else if (aux)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.past);
                         meaning.Add(GrammaticalMeaning.perfective);
 
@@ -1098,7 +1338,7 @@ namespace conlang_gen
                 {
                     if (affix)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.future);
                         meaning.Add(GrammaticalMeaning.perfective);
 
@@ -1106,7 +1346,7 @@ namespace conlang_gen
                     }
                     else if (aux)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.future);
                         meaning.Add(GrammaticalMeaning.perfective);
 
@@ -1115,7 +1355,43 @@ namespace conlang_gen
                 }
             }
 
-            //mood and evidentiality cut for time
+            //modality
+            if(verbRules.conditional || verbRules.obligative)
+            {
+                OneOrOther(ref affix, ref aux);
+
+                if (verbRules.conditional)
+                {
+                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                    meaning.Add(GrammaticalMeaning.conditional);
+
+                    if (affix)
+                    {
+                        CreateAffix(meaning);
+                    }
+                    else if (aux)
+                    {
+                        CreateAuxillary(meaning);
+                    }
+                }
+
+                if (verbRules.obligative)
+                {
+                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                    meaning.Add(GrammaticalMeaning.obligative);
+
+                    if (affix)
+                    {
+                        CreateAffix(meaning);
+                    }
+                    else if (aux)
+                    {
+                        CreateAuxillary(meaning);
+                    }
+                }
+            }
+
+            //evidentiality cut for time
             void CreateTenseInfo()
             {
                 bool placement = false;
@@ -1133,7 +1409,7 @@ namespace conlang_gen
 
                 if (placement)
                 {
-                    string symbol = CreateSyllable();
+                    string symbol = RecurAndValidate();
                     aux = false;
                     affix = true;
 
@@ -1143,23 +1419,23 @@ namespace conlang_gen
 
                         if (pastPrefix)
                         {
-                            meaning.Clear();
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                             meaning.Add(GrammaticalMeaning.past);
                             CreateAffix(meaning, symbol, AffixType.prefix);
 
-                            meaning.Clear();
-                            meaning.Add(GrammaticalMeaning.notPast);
-                            CreateAffix(meaning, symbol, AffixType.suffix);
+                            List<GrammaticalMeaning> meaning2 = new List<GrammaticalMeaning>();
+                            meaning2.Add(GrammaticalMeaning.notPast);
+                            CreateAffix(meaning2, symbol, AffixType.suffix);
                         }
                         else
                         {
-                            meaning.Clear();
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                             meaning.Add(GrammaticalMeaning.past);
                             CreateAffix(meaning, symbol, AffixType.suffix);
 
-                            meaning.Clear();
-                            meaning.Add(GrammaticalMeaning.notPast);
-                            CreateAffix(meaning, symbol, AffixType.prefix);
+                            List<GrammaticalMeaning> meaning2 = new List<GrammaticalMeaning>();
+                            meaning2.Add(GrammaticalMeaning.notPast);
+                            CreateAffix(meaning2, symbol, AffixType.prefix);
 
                         }
                     }
@@ -1169,60 +1445,59 @@ namespace conlang_gen
 
                         if (futurePrefix)
                         {
-                            meaning.Clear();
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                             meaning.Add(GrammaticalMeaning.future);
                             CreateAffix(meaning, symbol, AffixType.prefix);
 
-                            meaning.Clear();
-                            meaning.Add(GrammaticalMeaning.notFuture);
-                            CreateAffix(meaning, symbol, AffixType.suffix);
+                            List<GrammaticalMeaning> meaning2 = new List<GrammaticalMeaning>();
+                            meaning2.Add(GrammaticalMeaning.notFuture);
+                            CreateAffix(meaning2, symbol, AffixType.suffix);
                         }
                         else
                         {
-                            meaning.Clear();
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                             meaning.Add(GrammaticalMeaning.future);
                             CreateAffix(meaning, symbol, AffixType.suffix);
 
-                            meaning.Clear();
-                            meaning.Add(GrammaticalMeaning.notFuture);
-                            CreateAffix(meaning, symbol, AffixType.prefix);
+                            List<GrammaticalMeaning> meaning2 = new List<GrammaticalMeaning>();
+                            meaning2.Add(GrammaticalMeaning.notFuture);
+                            CreateAffix(meaning2, symbol, AffixType.prefix);
                         }
                     }
                 }
-
-                if (affix)
+                else if (affix)
                 {
                     if (verbRules.past)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.past);
                         CreateAffix(meaning);
                     }
 
                     if (verbRules.notPast)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.notPast);
                         CreateAffix(meaning);
                     }
 
                     if (verbRules.future)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.future);
                         CreateAffix(meaning);
                     }
 
                     if (verbRules.notFuture)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.notFuture);
                         CreateAffix(meaning);
                     }
 
                     if (verbRules.present)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.present);
                         CreateAffix(meaning);
                     }
@@ -1231,40 +1506,42 @@ namespace conlang_gen
                 {
                     if (verbRules.past)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.past);
                         CreateAuxillary(meaning);
                     }
 
                     if (verbRules.notPast)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.notPast);
                         CreateAuxillary(meaning);
                     }
 
                     if (verbRules.future)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.future);
                         CreateAuxillary(meaning);
                     }
 
                     if (verbRules.notFuture)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.notFuture);
                         CreateAuxillary(meaning);
                     }
 
                     if (verbRules.present)
                     {
-                        meaning.Clear();
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                         meaning.Add(GrammaticalMeaning.present);
                         CreateAuxillary(meaning);
                     }
                 }
             }
+
+            Console.WriteLine();
 
             bool SetRuleRandom()
             {
@@ -1299,6 +1576,9 @@ namespace conlang_gen
             nounRules.definite = setRuleRandom();
             nounRules.indefinite = setRuleRandom();
 
+            nounRules.definite = true;
+            nounRules.indefinite = true;
+
             //pluralisation
             //nounRules.dual = setRuleRandom(10);
 
@@ -1320,8 +1600,6 @@ namespace conlang_gen
                 }
             }
 
-            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-
             if (nounRules.definite || nounRules.indefinite)
             {
                 bool affix = false;
@@ -1331,7 +1609,7 @@ namespace conlang_gen
 
                 if(nounRules.definite)
                 {
-                    meaning.Clear();
+                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                     meaning.Add(GrammaticalMeaning.definite);
 
                     if (affix)
@@ -1346,7 +1624,7 @@ namespace conlang_gen
 
                 if (nounRules.indefinite)
                 {
-                    meaning.Clear();
+                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                     meaning.Add(GrammaticalMeaning.indefinite);
 
                     if (affix)
@@ -1369,7 +1647,7 @@ namespace conlang_gen
 
                 if (nounRules.plural)
                 {
-                    meaning.Clear();
+                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                     meaning.Add(GrammaticalMeaning.plural);
 
                     if (affix)
@@ -1393,7 +1671,7 @@ namespace conlang_gen
 
                 if (nounRules.feminine)
                 {
-                    meaning.Clear();
+                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                     meaning.Add(GrammaticalMeaning.feminine);
 
                     if (affix)
@@ -1408,7 +1686,7 @@ namespace conlang_gen
 
                 if (nounRules.masculine)
                 {
-                    meaning.Clear();
+                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                     meaning.Add(GrammaticalMeaning.masculine);
 
                     if (affix)
@@ -1423,7 +1701,7 @@ namespace conlang_gen
 
                 if (nounRules.neuter)
                 {
-                    meaning.Clear();
+                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
                     meaning.Add(GrammaticalMeaning.neuter);
 
                     if (affix)
@@ -1434,6 +1712,26 @@ namespace conlang_gen
                     {
                         CreateAuxillary(meaning);
                     }
+                }
+            }
+
+            if(nounRules.possessive)
+            {
+                bool affix = false;
+                bool aux = false;
+
+                OneOrOther(ref affix, ref aux);
+
+                List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                meaning.Add(GrammaticalMeaning.possessive);
+
+                if (affix)
+                {
+                    CreateAffix(meaning);
+                }
+                else if (aux)
+                {
+                    CreateAuxillary(meaning);
                 }
             }
 
@@ -1489,14 +1787,22 @@ namespace conlang_gen
                 if(type == AffixType.prefix)
                 {
                     codaLimit = 0;
-                    symbol = CreateSyllable();
+                    symbol = RecurAndValidate();
                     codaLimit = tempCoda;
                 }
                 else if (type == AffixType.suffix)
                 {
                     onsetLimit = 0;
-                    symbol = CreateSyllable();
+                    symbol = RecurAndValidate();
                     onsetLimit = tempOnset;
+                }
+
+                if(symbol == "NOT VALID")
+                {
+                    Console.WriteLine("Trying to create an auxilary instead...");
+                    CreateAuxillary(grammaticalMeanings);
+
+                    return;
                 }
             }
 
@@ -1520,6 +1826,13 @@ namespace conlang_gen
 
             if(symbol == "")
             {
+                symbol = RecurAndValidate();
+            }
+
+            if(symbol == "NOT VALID")
+            {
+                Console.WriteLine("AUXILARY INVALID: TAKING NEXT RESULT");
+
                 symbol = CreateSyllable();
             }
 
@@ -1535,6 +1848,59 @@ namespace conlang_gen
             }
 
             Console.WriteLine("A new auxillary with the meaning " + meanings + " and the symbol " + symbol + " has been created.");
+        }
+        static string RecurAndValidate()
+        {
+            bool recur = true;
+            string symbol = CreateSyllable();
+
+            int i = 0;
+
+            while (recur && i < 100)
+            {
+                Console.WriteLine("Validating Affix/Auxilary");
+                recur = ValidateSymbol(symbol);
+
+                if(recur)
+                {
+                    symbol = CreateSyllable();
+                }
+
+                i++;
+            }
+
+            if(i >= 100)
+            {
+                Console.WriteLine();
+                Console.WriteLine("UNLIKELY TO PRODUCE VALID AUX/AFFIX");
+                Console.WriteLine();
+
+                return "NOT VALID";
+            }
+
+            return symbol;
+        }
+
+        static bool ValidateSymbol(string symbol)
+        {
+            bool recur = false;
+            int i;
+
+            i = auxillaries.FindIndex(x => x.symbol == symbol);
+
+            if (i >= 0)
+            {
+                recur = true;
+            }
+
+            i = affixes.FindIndex(x => x.symbol == symbol);
+
+            if (i >= 0)
+            {
+                recur = true;
+            }
+
+            return recur;
         }
 
         static string CreateSyllable() //creates a word based on needs
@@ -1886,64 +2252,263 @@ namespace conlang_gen
             }
         }
 
-        static void CreateNoun()
+        static void CreateWord(string meaning, WordType type, bool common, int syllableLength = -1)
         {
-            //gender
-        }
-        static void CreateVerb()
-        {
+            if (syllableLength == -1)
+            {
+                int max = onsetLimit + codaLimit;
+                max = 5 - max;
 
-        }
+                if (max <= 1)
+                {
+                    max = 2;
+                }
 
-        static void CreateConjunction()
-        {
+                syllableLength = random.Next(1, max); //how many syllables in a word
 
-        }
+                if (common)
+                {
+                    if(max - 2 < 1)
+                    {
+                        syllableLength = 1;
+                    }
+                    else
+                    {
+                        syllableLength = random.Next(1, max - 2); //common words must be shorter
+                    }
+                }
 
-        static void CreateAdjective()
-        {
+                Console.WriteLine("The word will have " +  syllableLength + " syllables.");            
+            }
 
-        }
+            string wordSymbol = "";
+            CreateWordSymbol();
 
-        static void CreateAdverb()
-        {
+            Word word = new Word();
+            word.meaning = meaning;
+            word.type = type;
+            word.symbol = wordSymbol;
 
-        }
+            switch (type)
+            {
+                case WordType.noun:
+                    nouns.Add(word);
+                    break;
+                case WordType.pronoun:
+                    pronouns.Add(word);
+                    break;
+                case WordType.propernoun:
+                    propernouns.Add(word);
+                    break;
+                case WordType.verb:
+                    verbs.Add(word);
+                    break;
+                case WordType.conjunction:
+                    conjunctions.Add(word);
+                    break;
+                case WordType.adverb:
+                    adverbs.Add(word);
+                    break;
+                case WordType.adjective:
+                    adjectives.Add(word);
+                    break;
+                case WordType.positional:
+                    positionals.Add(word);
+                    break;
+            }
 
-        static void CreatePositional()
-        {
+            Console.WriteLine("The word meaning " + meaning + " of type " + type.ToString() + " = " + wordSymbol);
+            Console.WriteLine();
 
-        }
-        static void CreatePronoun()
-        {
-            //nominative
+            void CreateWordSymbol()
+            {
+                for (int j = 0; j < syllableLength; j++)
+                {
+                    wordSymbol += CreateSyllable();
+                }
 
+                bool recur = false;
+                int i; 
 
-            //accusative
+                if (common)
+                {
+                    switch (type)
+                    {
+                        case WordType.noun:
+                            i = nouns.FindIndex(x => x.symbol == wordSymbol);
 
+                            if (i >= 0)
+                            {
+                                recur = true;
+                            }
+                            break;
+                        case WordType.pronoun:
+                            i = pronouns.FindIndex(x => x.symbol == wordSymbol);
 
-        }
-        static void AddToLexicon() //adds a new word to the lexicon
-        {
+                            if (i >= 0)
+                            {
+                                recur = true;
+                            }
+                            break;
+                        case WordType.propernoun:
+                            i = propernouns.FindIndex(x => x.symbol == wordSymbol);
 
+                            if (i >= 0)
+                            {
+                                recur = true;
+                            }
+                            break;
+                        case WordType.verb:
+                            i = verbs.FindIndex(x => x.symbol == wordSymbol);
+
+                            if (i >= 0)
+                            {
+                                recur = true;
+                            }
+                            break;
+                        case WordType.conjunction:
+                            i = nouns.FindIndex(x => x.symbol == wordSymbol);
+
+                            if (i >= 0)
+                            {
+                                recur = true;
+                            }
+                            break;
+                        case WordType.adverb:
+                            i = adverbs.FindIndex(x => x.symbol == wordSymbol);
+
+                            if (i >= 0)
+                            {
+                                recur = true;
+                            }
+                            break;
+                        case WordType.adjective:
+                            i = adjectives.FindIndex(x => x.symbol == wordSymbol);
+
+                            if (i >= 0)
+                            {
+                                recur = true;
+                            }
+                            break;
+                        case WordType.positional:
+                            i = positionals.FindIndex(x => x.symbol == wordSymbol);
+
+                            if (i >= 0)
+                            {
+                                recur = true;
+                            }
+                            break;
+                    }
+                }
+
+                if (recur)
+                {
+                    Console.WriteLine("Recur CreateWordSymbol()");
+                    CreateWordSymbol();
+                }
+            }
         }
 
         //syntax
         static void CreateVerbPhraseRules()
         {
-            //where are adverbs?
+            Console.WriteLine();
+
+            OneOrOther(ref verbPhraseRules.auxPlacementPre, ref verbPhraseRules.auxPlacementPost);
+            OneOrOther(ref verbPhraseRules.adverbPlacementPre, ref verbPhraseRules.adverbPlacementPost);
+
+            if (verbPhraseRules.auxPlacementPre)
+            {
+                Console.WriteLine("This language places auxillaries BEFORE the verb.");
+            }
+            else
+            {
+                Console.WriteLine("This language places auxillaries AFTER the verb.");
+            }
+
+            if (verbPhraseRules.adverbPlacementPre)
+            {
+                Console.WriteLine("This language places adverbs BEFORE the verb.");
+            }
+            else
+            {
+                Console.WriteLine("This language places adverbs AFTER the verb.");
+            }
+
+            void OneOrOther(ref bool one, ref bool other)
+            {
+                if (random.Next(0, 2) == 0)
+                {
+                    one = true;
+                    other = false;
+                }
+                else
+                {
+                    one = false;
+                    other = true;
+                }
+            }
         }
 
         static void CreateNounPhraseRules()
         {
-            //where are adjectives?
+            Console.WriteLine();
 
-            //prepositions vs post positions
+            OneOrOther(ref nounPhraseRules.auxPlacementPre, ref nounPhraseRules.auxPlacementPost);
+            OneOrOther(ref nounPhraseRules.adjectivePlacementPre, ref nounPhraseRules.adjectivePlacementPost);
+            OneOrOther(ref nounPhraseRules.positionalPre, ref nounPhraseRules.positionalPost);
+
+            if(nounPhraseRules.auxPlacementPre)
+            {
+                Console.WriteLine("This language places auxillaries BEFORE the noun.");
+            }
+            else
+            {
+                Console.WriteLine("This language places auxillaries AFTER the noun.");
+            }
+
+            if (nounPhraseRules.adjectivePlacementPre)
+            {
+                Console.WriteLine("This language places adjectives BEFORE the noun.");
+            }
+            else
+            {
+                Console.WriteLine("This language places adjectives AFTER the noun.");
+            }
+
+            if (nounPhraseRules.positionalPre)
+            {
+                Console.WriteLine("This language places positionals BEFORE the noun.");
+            }
+            else
+            {
+                Console.WriteLine("This language places positionals AFTER the noun.");
+            }
+
+            void OneOrOther(ref bool one, ref bool other)
+            {
+                if (random.Next(0, 2) == 0)
+                {
+                    one = true;
+                    other = false;
+                }
+                else
+                {
+                    one = false;
+                    other = true;
+                }
+            }
         }
 
         static void CreateWordOrderRules()
         {
+            int rand = random.Next(0, 6);
 
+            wordOrder = (WordOrder)rand;
+            
+            Console.WriteLine();
+            Console.WriteLine("This language uses " + wordOrder.ToString() + " word ordering");
+            Console.WriteLine();
         }
 
         static void CreateClauseConnectionRules()
@@ -1951,19 +2516,613 @@ namespace conlang_gen
 
         }
 
-        static void CreateNounPhrase()
+        //create noun phrase currently only handles one noun and one adjective and cannot feature nested noun phrases except nouns which are possessed (eg his dog or the dog's bone)
+        static NounPhrase CreateNounPhrase(string nounMeaning, Case grammaticalCase, string adjectiveMeaning = "", string positionalMeaning = "", Definiteness definiteness = Definiteness.NULL, Plurality plurality = Plurality.NULL, Gender gender = Gender.NULL, bool possessive = false)
         {
+            NounPhrase nounPhrase = new NounPhrase();
+            Word noun;
+            Word adjective;
+            Word positional;
 
+            noun = nouns.Find(x => x.meaning == nounMeaning);
+            adjective = adjectives.Find(x => x.meaning == adjectiveMeaning);
+            positional = positionals.Find(x => x.meaning == positionalMeaning);
+
+            if (noun.meaning != nounMeaning)
+            {
+                CreateWord(nounMeaning, WordType.noun, false);
+                noun = nouns.Find(x => x.meaning == nounMeaning);
+            }
+
+            if (adjective.meaning != adjectiveMeaning && adjectiveMeaning != "")
+            {
+                CreateWord(adjectiveMeaning, WordType.adjective, false);
+                adjective = adjectives.Find(x => x.meaning == adjectiveMeaning);
+            }
+
+            if (positional.meaning != positionalMeaning && positionalMeaning != "")
+            {
+                CreateWord(positionalMeaning, WordType.positional, false);
+                positional = positionals.Find(x => x.meaning == positionalMeaning);
+            }
+
+            nounPhrase.noun = noun.symbol;
+            nounPhrase.adjective = adjective.symbol;
+            nounPhrase.positional = positional.symbol;
+
+            Affix caseAffix = new Affix();
+            Affix definite = new Affix();
+            Affix plural = new Affix();
+            Affix genderAffix = new Affix();
+            Affix possession = new Affix();
+
+            string nounPhraseOnset = "";
+            string nounPhraseCoda = "";
+            string nounPhraseNucleus = noun.symbol;
+            //construct the noun phrase
+            if(nounPhraseRules.adjectivePlacementPre && nounPhrase.adjective != null)
+            {
+                nounPhraseOnset += nounPhrase.adjective + " ";
+            }
+            else if (nounPhrase.adjective != null)
+            {
+                nounPhraseCoda = " " + nounPhrase.adjective + nounPhraseCoda;
+            }
+
+            if(nounPhraseRules.positionalPre && nounPhrase.positional != null)
+            { 
+                nounPhraseOnset += nounPhrase.positional + " ";
+            }
+            else if (nounPhrase.positional != null)
+            {
+                nounPhraseCoda = " " + nounPhrase.positional + nounPhraseCoda;
+            }
+
+            if (grammaticalCase == Case.nominative && nounRules.nominative)
+            {
+                nounPhrase.grammaticalCase = grammaticalCase;
+                PlaceAux(GrammaticalMeaning.nominative, ref caseAffix);
+                PlaceAffix(caseAffix);
+            }
+
+            if (grammaticalCase == Case.accusative && nounRules.accusative)
+            {
+                nounPhrase.grammaticalCase = grammaticalCase;
+                PlaceAux(GrammaticalMeaning.accusative, ref caseAffix);
+                PlaceAffix(caseAffix);
+            }
+
+            if (definiteness == Definiteness.definite && nounRules.definite)
+            {
+                PlaceAux(GrammaticalMeaning.definite, ref definite);
+                PlaceAffix(definite);
+            }
+
+            if (definiteness == Definiteness.indefinite && nounRules.indefinite)
+            {
+                PlaceAux(GrammaticalMeaning.indefinite, ref definite);
+                PlaceAffix(definite);
+            }
+
+            if (plurality == Plurality.plural && nounRules.plural)
+            {
+                PlaceAux(GrammaticalMeaning.plural, ref plural);
+                PlaceAffix(plural);
+            }
+
+            if (gender != Gender.NULL && nounRules.feminine)
+            {
+                switch (gender)
+                {
+                    case Gender.neuter:
+                        PlaceAux(GrammaticalMeaning.neuter, ref genderAffix);
+                        PlaceAffix(genderAffix);
+                        break;
+                    case Gender.feminine:
+                        PlaceAux(GrammaticalMeaning.feminine, ref genderAffix);
+                        PlaceAffix(genderAffix);
+                        break;
+                    case Gender.masculine:
+                        PlaceAux(GrammaticalMeaning.masculine, ref genderAffix);
+                        PlaceAffix(genderAffix);
+                        break;
+                }
+            }
+            
+            if(possessive)
+            {
+                PlaceAux(GrammaticalMeaning.possessive, ref possession);
+                PlaceAffix(possession);
+            }
+
+            nounPhrase.symbol = nounPhraseOnset + nounPhraseNucleus + nounPhraseCoda;
+            Console.WriteLine("Noun phrase = " + nounPhrase.symbol);
+            Console.WriteLine();
+
+            return nounPhrase; 
+
+            void PlaceAux(GrammaticalMeaning gm, ref Affix affix)
+            {
+                Auxillary aux = auxillaries.Find(x => x.grammaticalMeanings.Contains(gm) == true);
+
+                if (aux.symbol != "" && aux.symbol != null)
+                {
+                    if (nounPhraseRules.auxPlacementPre)
+                    {
+                        nounPhraseOnset += aux.symbol + " ";
+                    }
+                    else
+                    {
+                        nounPhraseCoda = " " + aux.symbol + nounPhraseCoda;
+                    }
+                }
+
+                affix = affixes.Find(x => x.grammaticalMeanings.Contains(gm) == true);
+            }
+
+            void PlaceAffix(Affix affix)
+            {
+                if (affix.symbol != "")
+                {
+                    if(affix.type == AffixType.prefix)
+                    {
+                        nounPhraseNucleus = affix.symbol + nounPhraseNucleus;
+                    }
+
+                    if(affix.type == AffixType.suffix)
+                    {
+                        nounPhraseNucleus += affix.symbol;
+                    }
+                }
+            }
         }
 
-        static void CreateVerbPhrase()
+        static NounPhrase CreatePossessiveNounPhrase(string nounMeaning, Case grammaticalCase, NounPhrase possessiveNoun, string adjectiveMeaning = "", string positionalMeaning = "", Definiteness definiteness = Definiteness.NULL, Plurality plurality = Plurality.NULL, Gender gender = Gender.NULL)
         {
+            NounPhrase nounPhrase = new NounPhrase();
+            Word noun;
+            Word adjective;
+            Word positional;
 
+            noun = nouns.Find(x => x.meaning == nounMeaning);
+            adjective = adjectives.Find(x => x.meaning == adjectiveMeaning);
+            positional = positionals.Find(x => x.meaning == positionalMeaning);
+
+            if (noun.meaning != nounMeaning)
+            {
+                CreateWord(nounMeaning, WordType.noun, false);
+                noun = nouns.Find(x => x.meaning == nounMeaning);
+            }
+
+            if (adjective.meaning != adjectiveMeaning && adjectiveMeaning != "")
+            {
+                CreateWord(adjectiveMeaning, WordType.adjective, false);
+                adjective = adjectives.Find(x => x.meaning == adjectiveMeaning);
+            }
+
+            if (positional.meaning != positionalMeaning && positionalMeaning != "")
+            {
+                CreateWord(positionalMeaning, WordType.positional, false);
+                positional = positionals.Find(x => x.meaning == positionalMeaning);
+            }
+
+            nounPhrase.noun = noun.symbol;
+            nounPhrase.adjective = adjective.symbol;
+            nounPhrase.positional = positional.symbol;
+
+            Affix caseAffix = new Affix();
+            Affix definite = new Affix();
+            Affix plural = new Affix();
+            Affix genderAffix = new Affix();
+            Affix possession = new Affix();
+
+            string nounPhraseOnset = "";
+            string nounPhraseCoda = "";
+            string nounPhraseNucleus = noun.symbol;
+            //construct the noun phrase
+            if (nounPhraseRules.adjectivePlacementPre && nounPhrase.adjective != null)
+            {
+                nounPhraseOnset += nounPhrase.adjective + " ";
+            }
+            else if (nounPhrase.adjective != null)
+            {
+                nounPhraseCoda = " " + nounPhrase.adjective + nounPhraseCoda;
+            }
+
+            if (nounPhraseRules.positionalPre && nounPhrase.positional != null)
+            {
+                nounPhraseOnset += nounPhrase.positional + " ";
+            }
+            else if (nounPhrase.positional != null)
+            {
+                nounPhraseCoda = " " + nounPhrase.positional + nounPhraseCoda;
+            }
+
+            if (grammaticalCase == Case.nominative && nounRules.nominative)
+            {
+                nounPhrase.grammaticalCase = grammaticalCase;
+                PlaceAux(GrammaticalMeaning.nominative, ref caseAffix);
+                PlaceAffix(caseAffix);
+            }
+
+            if (grammaticalCase == Case.accusative && nounRules.accusative)
+            {
+                nounPhrase.grammaticalCase = grammaticalCase;
+                PlaceAux(GrammaticalMeaning.accusative, ref caseAffix);
+                PlaceAffix(caseAffix);
+            }
+
+            if (definiteness == Definiteness.definite && nounRules.definite)
+            {
+                PlaceAux(GrammaticalMeaning.definite, ref definite);
+                PlaceAffix(definite);
+            }
+
+            if (definiteness == Definiteness.indefinite && nounRules.indefinite)
+            {
+                PlaceAux(GrammaticalMeaning.indefinite, ref definite);
+                PlaceAffix(definite);
+            }
+
+            if (plurality == Plurality.plural && nounRules.plural)
+            {
+                PlaceAux(GrammaticalMeaning.plural, ref plural);
+                PlaceAffix(plural);
+            }
+
+            if (gender != Gender.NULL && nounRules.feminine)
+            {
+                switch (gender)
+                {
+                    case Gender.neuter:
+                        PlaceAux(GrammaticalMeaning.neuter, ref genderAffix);
+                        PlaceAffix(genderAffix);
+                        break;
+                    case Gender.feminine:
+                        PlaceAux(GrammaticalMeaning.feminine, ref genderAffix);
+                        PlaceAffix(genderAffix);
+                        break;
+                    case Gender.masculine:
+                        PlaceAux(GrammaticalMeaning.masculine, ref genderAffix);
+                        PlaceAffix(genderAffix);
+                        break;
+                }
+            }
+
+            if(possessiveNoun.symbol != "")
+            {
+                nounPhraseCoda += " " + possessiveNoun.symbol;
+            }
+
+            nounPhrase.symbol = nounPhraseOnset + nounPhraseNucleus + nounPhraseCoda;
+
+            nounPhrase.symbol = string.Join(" ", nounPhrase.symbol.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
+            nounPhrase.symbol = nounPhrase.symbol.TrimStart();
+            nounPhrase.symbol = nounPhrase.symbol.TrimEnd();
+
+            Console.WriteLine("Possessive noun phrase = " + nounPhrase.symbol);
+            Console.WriteLine();
+
+            return nounPhrase;
+
+            void PlaceAux(GrammaticalMeaning gm, ref Affix affix)
+            {
+                Auxillary aux = auxillaries.Find(x => x.grammaticalMeanings.Contains(gm) == true);
+
+                if (aux.symbol != "" && aux.symbol != null)
+                {
+                    if (nounPhraseRules.auxPlacementPre)
+                    {
+                        nounPhraseOnset += aux.symbol + " ";
+                    }
+                    else
+                    {
+                        nounPhraseCoda = " " + aux.symbol + nounPhraseCoda;
+                    }
+                }
+
+                affix = affixes.Find(x => x.grammaticalMeanings.Contains(gm) == true);
+            }
+
+            void PlaceAffix(Affix affix)
+            {
+                if (affix.symbol != "")
+                {
+                    if (affix.type == AffixType.prefix)
+                    {
+                        nounPhraseNucleus = affix.symbol + nounPhraseNucleus;
+                    }
+
+                    if (affix.type == AffixType.suffix)
+                    {
+                        nounPhraseNucleus += affix.symbol;
+                    }
+                }
+            }
         }
 
-        static void CreateClause()
+        static VerbPhrase CreateVerbPhrase(string verbMeaning, string adverbMeaning = "", Tense tense = Tense.NULL, Modality modality = Modality.NULL, Aspect aspect = Aspect.NULL)
         {
+            VerbPhrase verbPhrase = new VerbPhrase();
+            Word verb;
+            Word adverb;
 
+            verb = verbs.Find(x => x.meaning == verbMeaning);
+            adverb = adverbs.Find(x => x.meaning == adverbMeaning);
+
+            if (verb.meaning != verbMeaning)
+            {
+                CreateWord(verbMeaning, WordType.verb, false);
+                verb = verbs.Find(x => x.meaning == verbMeaning);
+            }
+
+            if (adverb.meaning != adverbMeaning && adverbMeaning != "")
+            {
+                CreateWord(adverbMeaning, WordType.adverb, false);
+                adverb = adverbs.Find(x => x.meaning == adverbMeaning);
+            }
+
+            verbPhrase.verb = verb.symbol;
+            verbPhrase.adverb = adverb.symbol;
+
+            Affix tenseAffix = new Affix();
+            Affix modalityAffix = new Affix();
+            Affix aspectAffix = new Affix();
+
+            string verbPhraseOnset = "";
+            string verbPhraseCoda = "";
+            string verbPhraseNucleus = verb.symbol;
+            //construct the noun phrase
+            if (nounPhraseRules.adjectivePlacementPre && verbPhrase.adverb != null && verbPhrase.adverb != "")
+            {
+                verbPhraseOnset += verbPhrase.adverb + " ";
+            }
+            else if (verbPhrase.adverb != null && verbPhrase.adverb != "")
+            {
+                verbPhraseCoda = " " + verbPhrase.adverb + verbPhraseCoda;
+            }
+
+            if (tense != Tense.NULL)
+            {
+                if(verbRules.present)
+                {
+                    if(tense == Tense.past)
+                    {
+                        PlaceAux(GrammaticalMeaning.past, ref tenseAffix);
+                        PlaceAffix(tenseAffix);
+
+                        PlaceAuxAspect(GrammaticalMeaning.past, ref aspectAffix);
+                    }
+
+                    if(tense == Tense.notFuture || tense == Tense.notPast || tense == Tense.present)
+                    {
+                        PlaceAux(GrammaticalMeaning.present, ref tenseAffix);
+                        PlaceAffix(tenseAffix);
+
+                        PlaceAuxAspect(GrammaticalMeaning.present, ref aspectAffix);
+                    }
+
+                    if(tense == Tense.future)
+                    {
+                        PlaceAux(GrammaticalMeaning.future, ref tenseAffix);
+                        PlaceAffix(tenseAffix);
+
+                        PlaceAuxAspect(GrammaticalMeaning.future, ref aspectAffix);
+                    }
+                }
+
+                if(verbRules.notPast)
+                {
+                    if (tense == Tense.past)
+                    {
+                        PlaceAux(GrammaticalMeaning.past, ref tenseAffix);
+                        PlaceAffix(tenseAffix);
+
+                        PlaceAuxAspect(GrammaticalMeaning.past, ref aspectAffix);
+                    }
+                    else
+                    {
+                        PlaceAux(GrammaticalMeaning.notPast, ref tenseAffix);
+                        PlaceAffix(tenseAffix);
+
+                        PlaceAuxAspect(GrammaticalMeaning.notPast, ref aspectAffix);
+                    }
+                }
+
+                if(verbRules.notFuture)
+                {
+                    if (tense == Tense.future)
+                    {
+                        PlaceAux(GrammaticalMeaning.future, ref tenseAffix);
+                        PlaceAffix(tenseAffix);
+
+                        PlaceAuxAspect(GrammaticalMeaning.future, ref aspectAffix);
+                    }
+                    else
+                    {
+                        PlaceAux(GrammaticalMeaning.notFuture, ref tenseAffix);
+                        PlaceAffix(tenseAffix);
+
+                        PlaceAuxAspect(GrammaticalMeaning.notFuture, ref aspectAffix);
+                        PlaceAffix(aspectAffix);
+                    }
+                }
+            }
+
+            if (modality == Modality.indicative && verbRules.indicative)
+            {
+                PlaceAux(GrammaticalMeaning.indicative, ref modalityAffix);
+                PlaceAffix(modalityAffix);
+            }
+
+            if (modality == Modality.conditional && verbRules.conditional)
+            {
+                PlaceAux(GrammaticalMeaning.conditional, ref modalityAffix);
+                PlaceAffix(modalityAffix);
+            }
+
+            if (modality == Modality.obligative && verbRules.obligative)
+            {
+                PlaceAux(GrammaticalMeaning.obligative, ref modalityAffix);
+                PlaceAffix(modalityAffix);
+            }
+
+            verbPhrase.symbol = verbPhraseOnset + verbPhraseNucleus + verbPhraseCoda;
+
+            verbPhrase.symbol = string.Join(" ", verbPhrase.symbol.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
+            verbPhrase.symbol = verbPhrase.symbol.TrimStart();
+            verbPhrase.symbol = verbPhrase.symbol.TrimEnd();
+
+            Console.WriteLine("Verb phrase = " + verbPhrase.symbol);
+            Console.WriteLine();
+
+            return verbPhrase;
+
+            void PlaceAux(GrammaticalMeaning gm, ref Affix affix)
+            {
+                Auxillary aux = auxillaries.Find(x => x.grammaticalMeanings.Contains(gm) == true);
+
+                if (aux.symbol != "" && aux.symbol != null)
+                {
+                    if (nounPhraseRules.auxPlacementPre)
+                    {
+                        verbPhraseOnset += aux.symbol + " ";
+                    }
+                    else
+                    {
+                        verbPhraseCoda = " " + aux.symbol + verbPhraseCoda;
+                    }
+                }
+
+                affix = affixes.Find(x => x.grammaticalMeanings.Contains(gm) == true);
+            }
+
+            void PlaceAuxAspect(GrammaticalMeaning gm, ref Affix affix)
+            {
+                Auxillary aux = new Auxillary();
+                if (aspect != Aspect.NULL)
+                {
+                    if (aspect == Aspect.perfective && verbRules.perfective)
+                    {
+                        aux = auxillaries.Find(x => x.grammaticalMeanings.Contains(GrammaticalMeaning.perfective) == true && x.grammaticalMeanings.Contains(gm) == true);
+                    }
+                    else if (verbRules.continuous)
+                    {
+                        aux = auxillaries.Find(x => x.grammaticalMeanings.Contains(GrammaticalMeaning.continuous) == true && x.grammaticalMeanings.Contains(gm) == true);
+                    }
+                }
+
+                if (aux.symbol != "" && aux.symbol != null)
+                {
+                    if (nounPhraseRules.auxPlacementPre)
+                    {
+                        verbPhraseOnset += aux.symbol + " ";
+                    }
+                    else
+                    {
+                        verbPhraseCoda = " " + aux.symbol + verbPhraseCoda;
+                    }
+                }
+
+                if (aspect != Aspect.NULL && (verbRules.perfective || verbRules.continuous))
+                {
+                    if (aspect == Aspect.perfective && verbRules.perfective)
+                    {
+                        affix = affixes.Find(x => x.grammaticalMeanings.Contains(GrammaticalMeaning.perfective) == true && x.grammaticalMeanings.Contains(gm) == true);
+                    }
+                    else if (verbRules.continuous)
+                    {
+                        affix = affixes.Find(x => x.grammaticalMeanings.Contains(GrammaticalMeaning.continuous) == true && x.grammaticalMeanings.Contains(gm) == true);
+                    }
+                }
+            }
+
+            void PlaceAffix(Affix affix)
+            {
+                if (affix.symbol != "")
+                {
+                    if (affix.type == AffixType.prefix)
+                    {
+                        verbPhraseNucleus = affix.symbol + verbPhraseNucleus;
+                    }
+
+                    if (affix.type == AffixType.suffix)
+                    {
+                        verbPhraseNucleus += affix.symbol;
+                    }
+                }
+            }
+        }
+
+        static Clause CreateClause(string conjunctionMeaning, string nominative, string accusative, string verbPhrase)
+        {
+            Clause clause = new Clause();
+
+            Word conjunction = conjunctions.Find(x => x.meaning == conjunctionMeaning);
+
+            if (conjunction.meaning != conjunctionMeaning)
+            {
+                CreateWord(conjunctionMeaning, WordType.conjunction, false);
+                conjunction = conjunctions.Find(x => x.meaning == conjunctionMeaning);
+            }
+
+            clause.conjunction = conjunction.symbol;
+            clause.verbPhrase = verbPhrase;
+            clause.accusative = accusative;
+            clause.nominative = nominative;
+
+            if(conjunctionMeaning != null && conjunctionMeaning != "")
+            {
+                clause.symbol += conjunction.symbol + " ";
+            }
+
+            switch(wordOrder)
+            {
+                case WordOrder.SOV:
+                    clause.symbol += clause.nominative + " ";
+                    clause.symbol += clause.accusative + " ";
+                    clause.symbol += clause.verbPhrase;
+                    break;
+                case WordOrder.SVO:
+                    clause.symbol += clause.nominative + " ";
+                    clause.symbol += clause.verbPhrase + " ";
+                    clause.symbol += clause.accusative;
+                    break;
+                case WordOrder.OSV:
+                    clause.symbol += clause.accusative + " ";
+                    clause.symbol += clause.nominative + " ";
+                    clause.symbol += clause.verbPhrase;
+                    break;
+                case WordOrder.OVS:
+                    clause.symbol += clause.accusative + " ";
+                    clause.symbol += clause.verbPhrase + " ";
+                    clause.symbol += clause.nominative;
+                    break;
+                case WordOrder.VOS:
+                    clause.symbol += clause.verbPhrase + " ";
+                    clause.symbol += clause.accusative + " ";
+                    clause.symbol += clause.nominative;
+                    break;
+                case WordOrder.VSO:
+                    clause.symbol += clause.verbPhrase + " ";
+                    clause.symbol += clause.nominative + " ";
+                    clause.symbol += clause.accusative;
+                    break;
+            }
+
+            clause.symbol = string.Join(" ", clause.symbol.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
+            clause.symbol = clause.symbol.TrimStart();
+            clause.symbol = clause.symbol.TrimEnd();
+
+            string firstChar = clause.symbol.Substring(0, 1);
+            clause.symbol = clause.symbol.Remove(0, 1);
+
+            firstChar = firstChar.ToUpper();
+            clause.symbol = firstChar + clause.symbol + ".";
+
+            Console.WriteLine(clause.symbol);
+            Console.WriteLine();
+            return clause;
         }
 
         //reading data
