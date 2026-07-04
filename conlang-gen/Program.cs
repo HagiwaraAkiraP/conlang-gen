@@ -372,7 +372,7 @@ namespace conlang_gen
 
         static Random random1 = new Random();
         //static int seed = random1.Next();
-        static int seed = 8;
+        static int seed = 11;
         static Random random = new Random(seed);
 
         static bool debugEnglishLexicon = false;
@@ -461,34 +461,34 @@ namespace conlang_gen
 
             //She caught nine fish.
             nom = CreateNounPhrase("third person pronoun", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
-            acc = CreateNounPhrase("fish", Case.nominative, "nine", "", Definiteness.NULL, Plurality.singular, Gender.feminine, false);
+            acc = CreateNounPhrase("fish", Case.nominative, "nine", "", Definiteness.NULL, Plurality.plural, Gender.masculine, false);
             verb = CreateVerbPhrase("catch", "", Tense.past);
             Clause clause5 = CreateClause("", nom.symbol, acc.symbol, verb.symbol);
 
             //Three were rotting.
-            nom = CreateNounPhrase("three", Case.nominative, "", "", Definiteness.NULL, Plurality.plural, Gender.feminine, false);
+            nom = CreateNounPhrase("three", Case.nominative, "", "", Definiteness.NULL, Plurality.plural, Gender.masculine, false);
             verb = CreateVerbPhrase("rot", "", Tense.past, Modality.NULL, Aspect.continuous);
             Clause clause6 = CreateClause("", nom.symbol, "", verb.symbol);
 
             //Five were aberrant.
-            nom = CreateNounPhrase("five", Case.nominative, "", "", Definiteness.NULL, Plurality.plural, Gender.feminine, false);
+            nom = CreateNounPhrase("five", Case.nominative, "", "", Definiteness.NULL, Plurality.plural, Gender.masculine, false);
             verb = CreateVerbPhrase("aberrant", "", Tense.past);
             Clause clause7 = CreateClause("", nom.symbol, "", verb.symbol);
 
             //One was healthy.
-            nom = CreateNounPhrase("one", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.feminine, false);
+            nom = CreateNounPhrase("one", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.masculine, false);
             verb = CreateVerbPhrase("healthy", "", Tense.past);
             Clause clause8 = CreateClause("", nom.symbol, "", verb.symbol);
 
             //The fisherwoman must catch a larger amount of fish.
             nom = CreateNounPhrase("one who fishes", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
             acc = CreateNounPhrase("amount", Case.nominative, "larger", "", Definiteness.indefinite, Plurality.singular, Gender.neuter, false);
-            NounPhrase appendNoun = CreateNounPhrase("fish", Case.nominative, "", "of", Definiteness.NULL, Plurality.plural);
+            NounPhrase appendNoun = CreateNounPhrase("fish", Case.nominative, "", "of", Definiteness.NULL, Plurality.plural, Gender.masculine);
             verb = CreateVerbPhrase("catch", "", Tense.future, Modality.obligative);
             Clause clause9 = CreateClause("", nom.symbol, acc.symbol + " " + appendNoun.symbol, verb.symbol);
 
             //Or her hungry children will starve.
-            nom = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("child", Case.nominative, "hungry", "", Definiteness.NULL, Plurality.plural), "", "", Definiteness.definite, Plurality.singular, Gender.feminine);
+            nom = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("child", Case.nominative, "hungry", "", Definiteness.NULL, Plurality.plural, Gender.masculine), "", "", Definiteness.definite, Plurality.singular, Gender.feminine);
             verb = CreateVerbPhrase("starve", "", Tense.future, Modality.conditional);
             Clause clause10 = CreateClause("or", nom.symbol, "", verb.symbol);
 
@@ -885,7 +885,7 @@ namespace conlang_gen
             //here user can set their own limits to define their own rules
             if(setSyllableConstruction) //CUSTOM
             {
-                onsetLimit = 3;
+                onsetLimit = 1;
                 codaLimit = 2;
 
                 Console.WriteLine(""); //take a new line
@@ -2077,18 +2077,22 @@ namespace conlang_gen
                 random = new Random(seed);
                 //for each true statement, add a CreateAnAffixOrAux for that grammatical meaning
                 //definiteness
-                nounRules.definite = true;
+                nounRules.definite = false;
                 CreateAnAffixOrAux(false, false, GrammaticalMeaning.definite);
-                nounRules.indefinite = true;
+
+                nounRules.indefinite = false;
                 CreateAnAffixOrAux(false, false, GrammaticalMeaning.indefinite); 
                 
                 //noun classes
-                nounRules.feminine = false;
-                //CreateAnAffixOrAux(false, false, GrammaticalMeaning.feminine);
-                nounRules.masculine = false;
-                //CreateAnAffixOrAux(false, false, GrammaticalMeaning.masculine);
-                nounRules.neuter = false;
-                //CreateAnAffixOrAux(false, false, GrammaticalMeaning.neuter);
+                nounRules.feminine = true;
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.feminine);
+
+                nounRules.masculine = true;
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.masculine);
+
+                nounRules.neuter = true;
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.neuter);
+
                 random = new Random(seed);
             }
             else
@@ -3200,21 +3204,30 @@ namespace conlang_gen
                 PlaceAffix(plural);
             }
 
-            if (gender != Gender.NULL && nounRules.feminine)
+            if (gender != Gender.NULL)
             {
                 switch (gender)
                 {
                     case Gender.neuter:
-                        PlaceAux(GrammaticalMeaning.neuter, ref genderAffix);
-                        PlaceAffix(genderAffix);
+                        if(nounRules.neuter)
+                        {
+                            PlaceAux(GrammaticalMeaning.neuter, ref genderAffix);
+                            PlaceAffix(genderAffix);
+                        }
                         break;
                     case Gender.feminine:
-                        PlaceAux(GrammaticalMeaning.feminine, ref genderAffix);
-                        PlaceAffix(genderAffix);
+                        if(nounRules.feminine)
+                        {
+                            PlaceAux(GrammaticalMeaning.feminine, ref genderAffix);
+                            PlaceAffix(genderAffix);
+                        }
                         break;
                     case Gender.masculine:
-                        PlaceAux(GrammaticalMeaning.masculine, ref genderAffix);
-                        PlaceAffix(genderAffix);
+                        if(nounRules.masculine)
+                        {
+                            PlaceAux(GrammaticalMeaning.masculine, ref genderAffix);
+                            PlaceAffix(genderAffix);
+                        }
                         break;
                 }
             }
