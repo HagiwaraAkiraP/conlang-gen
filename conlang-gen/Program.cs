@@ -525,14 +525,14 @@ namespace conlang_gen
                 Console.WriteLine(globalConsonantInventory[0].symbol);//b
                 consonantInventory.Add(globalConsonantInventory[1]);
                 Console.WriteLine(globalConsonantInventory[1].symbol);//p
-                consonantInventory.Add(globalConsonantInventory[2]);
-                Console.WriteLine(globalConsonantInventory[2].symbol);//t
-                consonantInventory.Add(globalConsonantInventory[3]);
-                Console.WriteLine(globalConsonantInventory[3].symbol);//d
-                consonantInventory.Add(globalConsonantInventory[4]);
-                Console.WriteLine(globalConsonantInventory[4].symbol);//k
-                consonantInventory.Add(globalConsonantInventory[5]);
-                Console.WriteLine(globalConsonantInventory[5].symbol);//g
+                //consonantInventory.Add(globalConsonantInventory[2]);
+                //Console.WriteLine(globalConsonantInventory[2].symbol);//t
+                //consonantInventory.Add(globalConsonantInventory[3]);
+                //Console.WriteLine(globalConsonantInventory[3].symbol);//d
+                //consonantInventory.Add(globalConsonantInventory[4]);
+                //Console.WriteLine(globalConsonantInventory[4].symbol);//k
+                //consonantInventory.Add(globalConsonantInventory[5]);
+                //Console.WriteLine(globalConsonantInventory[5].symbol);//g
 
                 //affricates
                 //consonantInventory.Add(globalConsonantInventory[6]);
@@ -545,8 +545,8 @@ namespace conlang_gen
                 Console.WriteLine(globalConsonantInventory[9].symbol);//ts
 
                 //fricatives
-                consonantInventory.Add(globalConsonantInventory[10]);
-                Console.WriteLine(globalConsonantInventory[10].symbol);//v
+                //consonantInventory.Add(globalConsonantInventory[10]);
+                //Console.WriteLine(globalConsonantInventory[10].symbol);//v
                 consonantInventory.Add(globalConsonantInventory[11]);
                 Console.WriteLine(globalConsonantInventory[11].symbol);//f
                 //consonantInventory.Add(globalConsonantInventory[12]);
@@ -555,18 +555,18 @@ namespace conlang_gen
                 //Console.WriteLine(globalConsonantInventory[13].symbol);//th
                 consonantInventory.Add(globalConsonantInventory[14]);
                 Console.WriteLine(globalConsonantInventory[14].symbol);//th
-                consonantInventory.Add(globalConsonantInventory[15]);
+                //consonantInventory.Add(globalConsonantInventory[15]);
                 //Console.WriteLine(globalConsonantInventory[15].symbol);//f
                 //consonantInventory.Add(globalConsonantInventory[16]);
-                Console.WriteLine(globalConsonantInventory[16].symbol);//z
+                //Console.WriteLine(globalConsonantInventory[16].symbol);//z
                 consonantInventory.Add(globalConsonantInventory[17]);
                 Console.WriteLine(globalConsonantInventory[17].symbol);//s
                 //consonantInventory.Add(globalConsonantInventory[18]);
                 //Console.WriteLine(globalConsonantInventory[18].symbol);//zh
                 consonantInventory.Add(globalConsonantInventory[19]);
                 Console.WriteLine(globalConsonantInventory[19].symbol);//sh
-                consonantInventory.Add(globalConsonantInventory[20]);
-                Console.WriteLine(globalConsonantInventory[20].symbol);//h
+                //consonantInventory.Add(globalConsonantInventory[20]);
+                //Console.WriteLine(globalConsonantInventory[20].symbol);//h
                 //consonantInventory.Add(globalConsonantInventory[21]);
                 //Console.WriteLine(globalConsonantInventory[21].symbol);//h
                 //consonantInventory.Add(globalConsonantInventory[22]);
@@ -585,12 +585,12 @@ namespace conlang_gen
                 //approximant glides
                 consonantInventory.Add(globalConsonantInventory[27]);
                 Console.WriteLine(globalConsonantInventory[27].symbol);//y
-                consonantInventory.Add(globalConsonantInventory[28]);
-                Console.WriteLine(globalConsonantInventory[28].symbol);//w
+                //consonantInventory.Add(globalConsonantInventory[28]);
+                //Console.WriteLine(globalConsonantInventory[28].symbol);//w
 
                 //approximant liquids
-                consonantInventory.Add(globalConsonantInventory[29]);
-                Console.WriteLine(globalConsonantInventory[29].symbol); //r
+                //consonantInventory.Add(globalConsonantInventory[29]);
+                //Console.WriteLine(globalConsonantInventory[29].symbol); //r
                 consonantInventory.Add(globalConsonantInventory[30]);
                 Console.WriteLine(globalConsonantInventory[30].symbol);//l
                 //consonantInventory.Add(globalConsonantInventory[31]);
@@ -885,8 +885,9 @@ namespace conlang_gen
             //here user can set their own limits to define their own rules
             if(setSyllableConstruction) //CUSTOM
             {
-                onsetLimit = 1;
-                codaLimit = 2;
+                random = new Random(seed);
+                onsetLimit = 0;
+                codaLimit = 3;
 
                 Console.WriteLine(""); //take a new line
                 Console.WriteLine("onset limit = " + onsetLimit);
@@ -898,47 +899,65 @@ namespace conlang_gen
                     Console.WriteLine("1 Onset Rules: ");
 
                     //define consonants which can't exist alone as onsets
-                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[0]);
-                    //Console.WriteLine("exclude " + consonantInventory[0].symbol);
-                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[2]);
-                    //Console.WriteLine("exclude " + consonantInventory[2].symbol);
-                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[6]);
-                    //Console.WriteLine("exclude " + consonantInventory[6].symbol);
-                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[9]);
-                    //Console.WriteLine("exclude " + consonantInventory[9].symbol);
+                    syllableOnsetRuleOneExcluded.Add(consonantInventory[0]);
+                    Console.WriteLine("exclude " + consonantInventory[0].symbol);
+                    syllableOnsetRuleOneExcluded.Add(consonantInventory[1]);
+                    Console.WriteLine("exclude " + consonantInventory[1].symbol);
+                    syllableOnsetRuleOneExcluded.Add(consonantInventory[2]);
+                    Console.WriteLine("exclude " + consonantInventory[2].symbol);
+                    syllableOnsetRuleOneExcluded.Add(consonantInventory[3]);
+                    Console.WriteLine("exclude " + consonantInventory[3].symbol);
+                    syllableOnsetRuleOneExcluded.Add(consonantInventory[4]);
+                    Console.WriteLine("exclude " + consonantInventory[4].symbol);
+                    syllableOnsetRuleOneExcluded.Add(consonantInventory[5]);
+                    Console.WriteLine("exclude " + consonantInventory[5].symbol);
+                    syllableOnsetRuleOneExcluded.Add(consonantInventory[6]);
+                    Console.WriteLine("exclude " + consonantInventory[6].symbol);
+                    syllableOnsetRuleOneExcluded.Add(consonantInventory[7]);
+                    Console.WriteLine("exclude " + consonantInventory[7].symbol);
+                    syllableOnsetRuleOneExcluded.Add(consonantInventory[8]);
+                    Console.WriteLine("exclude " + consonantInventory[8].symbol);
+                    syllableOnsetRuleOneExcluded.Add(consonantInventory[9]);
+                    Console.WriteLine("exclude " + consonantInventory[9].symbol);
+                    syllableOnsetRuleOneExcluded.Add(consonantInventory[10]);
+                    Console.WriteLine("exclude " + consonantInventory[10].symbol);
+                    syllableOnsetRuleOneExcluded.Add(consonantInventory[11]);
+                    Console.WriteLine("exclude " + consonantInventory[11].symbol);
 
                     if (onsetLimit > 1) //if two or more onset consonants allowed
                     {
                         Console.WriteLine(""); //take a new line
                         Console.WriteLine("2 Onset Rules: ");
-                        
-                        CreateNewCustomRule2Onset(0, true, 17, true); 
-                        CreateNewCustomRule2Onset(0, true, 19, true);
 
-                        CreateNewCustomRule2Onset(8, true, 17, true);
-                        CreateNewCustomRule2Onset(8, true, 19, true);
+                        CreateNewCustomRule2Onset(0, true, 11, true);
+                        CreateNewCustomRule2Onset(0, true, 10, true);
 
-                        CreateNewCustomRule2Onset(12, true, 0, true);
-                        CreateNewCustomRule2Onset(12, true, 8, true);
+                        CreateNewCustomRule2Onset(2, true, 11, true);
+                        CreateNewCustomRule2Onset(2, true, 10, true);
+
+                        CreateNewCustomRule2Onset(4, true, 11, true);
+                        CreateNewCustomRule2Onset(4, true, 10, true);
 
                         if (onsetLimit > 2) //if three or more onset consonants allowed
                         {
                             Console.WriteLine(""); //take a new line
                             Console.WriteLine("3 Onset Rules: ");
 
-                            CreateNewCustomRule3Onset(12, true, 0, true, 17, true);
-                            CreateNewCustomRule3Onset(12, true, 0, true, 19, true);
+                            CreateNewCustomRule3Onset(0, true, 2, true, 4, true);
+                            CreateNewCustomRule3Onset(2, true, 4, true, 10, true);
+                            CreateNewCustomRule3Onset(2, true, 4, true, 11, true);
 
-                            CreateNewCustomRule3Onset(12, true, 15, true, 17, true);
-                            CreateNewCustomRule3Onset(12, true, 15, true, 19, true);
+                            CreateNewCustomRule3Onset(6, false, 0, true, 10, true);
+                            CreateNewCustomRule3Onset(6, false, 0, true, 11, true);
 
-                            CreateNewCustomRule3Onset(12, true, 8, true, 17, true);
-                            CreateNewCustomRule3Onset(12, true, 8, true, 19, true);
+                            CreateNewCustomRule3Onset(6, false, 8, true, 10, true);
+                            CreateNewCustomRule3Onset(6, false, 8, true, 11, true);
 
                             if (onsetLimit > 3) //if four onset consonants allowed
                             {
                                 Console.WriteLine(""); //take a new line
                                 Console.WriteLine("4 Onset Rules: ");
+                                CreateNewCustomRule4Onset(0, true, 8, true, 10, true, 11, true);
                             }
                         }
                     }
@@ -949,14 +968,30 @@ namespace conlang_gen
                     Console.WriteLine("1 Coda Rules: ");
 
                     //define consonants which can't exist alone as codas
-                    syllableCodaRuleOneExcluded.Add(consonantInventory[14]);
-                    Console.WriteLine("exclude " + consonantInventory[14].symbol);
-                    syllableCodaRuleOneExcluded.Add(consonantInventory[18]);
-                    Console.WriteLine("exclude " + consonantInventory[18].symbol);
+                    syllableCodaRuleOneExcluded.Add(consonantInventory[0]);
+                    Console.WriteLine("exclude " + consonantInventory[0].symbol);
+                    syllableCodaRuleOneExcluded.Add(consonantInventory[1]);
+                    Console.WriteLine("exclude " + consonantInventory[1].symbol);
+                    syllableCodaRuleOneExcluded.Add(consonantInventory[2]);
+                    Console.WriteLine("exclude " + consonantInventory[2].symbol);
+                    syllableCodaRuleOneExcluded.Add(consonantInventory[3]);
+                    Console.WriteLine("exclude " + consonantInventory[3].symbol);
+                    syllableCodaRuleOneExcluded.Add(consonantInventory[4]);
+                    Console.WriteLine("exclude " + consonantInventory[4].symbol);
+                    syllableCodaRuleOneExcluded.Add(consonantInventory[5]);
+                    Console.WriteLine("exclude " + consonantInventory[5].symbol);
                     syllableCodaRuleOneExcluded.Add(consonantInventory[6]);
                     Console.WriteLine("exclude " + consonantInventory[6].symbol);
-                    syllableCodaRuleOneExcluded.Add(consonantInventory[19]);
-                    Console.WriteLine("exclude " + consonantInventory[19].symbol);
+                    syllableCodaRuleOneExcluded.Add(consonantInventory[7]);
+                    Console.WriteLine("exclude " + consonantInventory[7].symbol);
+                    syllableCodaRuleOneExcluded.Add(consonantInventory[8]);
+                    Console.WriteLine("exclude " + consonantInventory[8].symbol);
+                    syllableCodaRuleOneExcluded.Add(consonantInventory[9]);
+                    Console.WriteLine("exclude " + consonantInventory[9].symbol);
+                    syllableCodaRuleOneExcluded.Add(consonantInventory[10]);
+                    Console.WriteLine("exclude " + consonantInventory[10].symbol);
+                    syllableCodaRuleOneExcluded.Add(consonantInventory[11]);
+                    Console.WriteLine("exclude " + consonantInventory[11].symbol);
 
                     if (codaLimit > 1) //if two or more coda consonants allowed
                     {
@@ -964,67 +999,45 @@ namespace conlang_gen
                         Console.WriteLine("2 Coda Rules: ");
 
                         //create a new rule for each rule
-                        CreateNewCustomRule2Coda(0, true, 20, true);
-                        CreateNewCustomRule2Coda(6, true, 20, true);
-                        CreateNewCustomRule2Coda(8, true, 20, true); 
-                        CreateNewCustomRule2Coda(15, true, 20, true);
-                        CreateNewCustomRule2Coda(19, false, 20, false);
+                        CreateNewCustomRule2Coda(2, true, 4, true);
+                        CreateNewCustomRule2Coda(0, true, 4, true);
+                        CreateNewCustomRule2Coda(0, true, 2, true);
 
-                        CreateNewCustomRule2Coda(0, true, 15, true);
-                        CreateNewCustomRule2Coda(6, true, 15, true);
-                        CreateNewCustomRule2Coda(8, true, 15, true);
+                        CreateNewCustomRule2Coda(0, true, 11, true);
+                        CreateNewCustomRule2Coda(0, true, 10, true);
 
-                        CreateNewCustomRule2Coda(0, true, 8, true);
-                        //CreateNewCustomRule2Coda(8, true, 8, true);
+                        CreateNewCustomRule2Coda(2, true, 11, true);
+                        CreateNewCustomRule2Coda(2, true, 1, true);
 
-                        //CreateNewCustomRule2Coda(0, true, 0, true);
+                        CreateNewCustomRule2Coda(4, true, 11, true);
+                        CreateNewCustomRule2Coda(4, true, 10, true);
 
                         if (codaLimit > 2) //if three or more coda consonants allowed
                         {
                             Console.WriteLine(""); //take a new line
                             Console.WriteLine("3 Coda Rules: ");
 
-                            //CreateNewCustomRule3Coda(8, true, 8, true, 8, true);
-                            //CreateNewCustomRule3Coda(0, true, 0, true, 8, true);
+                            CreateNewCustomRule3Coda(0, true, 2, true, 4, true);
+                            CreateNewCustomRule3Coda(2, true, 4, true, 10, true);
+                            CreateNewCustomRule3Coda(2, true, 4, true, 11, true);
 
-                            CreateNewCustomRule3Coda(0, true, 6, true, 19, true);
-                            //CreateNewCustomRule3Coda(19, true, 6, true, 6, true);
+                            CreateNewCustomRule3Coda(6, false, 0, true, 10, true);
+                            CreateNewCustomRule3Coda(6, false, 0, true, 11, true);
 
-                            CreateNewCustomRule3Coda(0, true, 8, true, 19, true);
-                            CreateNewCustomRule3Coda(6, true, 8, true, 19, true);
-                            //CreateNewCustomRule3Coda(19, true, 8, true, 8, true);
-
-                            CreateNewCustomRule3Coda(0, true, 15, true, 19, true);
-                            CreateNewCustomRule3Coda(6, true, 15, true, 19, true);
-                            CreateNewCustomRule3Coda(8, true, 15, true, 19, true);
-                            //CreateNewCustomRule3Coda(19, true, 15, true, 15, true);
-
-                            CreateNewCustomRule3Coda(0, true, 17, true, 19, true);
-                            CreateNewCustomRule3Coda(6, true, 17, true, 19, true);
-                            CreateNewCustomRule3Coda(8, true, 17, true, 19, true);
-                            CreateNewCustomRule3Coda(15, true, 17, true, 19, true);
-                            //CreateNewCustomRule3Coda(19, true, 17, true, 17, true);
-
-                            //CreateNewCustomRule3Coda(19, true, 19, true, 0, true);
-                            //CreateNewCustomRule3Coda(19, true, 19, true, 6, true);
-                            //CreateNewCustomRule3Coda(19, true, 19, true, 8, true);
-                            //CreateNewCustomRule3Coda(19, true, 19, true, 15, true);
-                            //CreateNewCustomRule3Coda(19, true, 19, true, 17, true);
-                            //CreateNewCustomRule3Coda(19, true, 19, true, 19, true);
-
-                            //CreateNewCustomRule3Coda(15, true, 0, true, 0, true); 
-                            CreateNewCustomRule3Coda(8, true, 0, true, 15, true);
+                            CreateNewCustomRule3Coda(6, false, 8, true, 10, true);
+                            CreateNewCustomRule3Coda(6, false, 8, true, 11, true);
 
                             if (codaLimit > 3) //if four coda consonants allowed
                             {
                                 Console.WriteLine(""); //take a new line
                                 Console.WriteLine("4 Coda Rules: ");
 
-                                CreateNewCustomRule4Coda(8, true, 6, true, 0, true, 15, true);
+                                CreateNewCustomRule4Coda(0, true, 8, true, 10, true, 11, true);
                             }
                         }
                     }
                 }
+                random = new Random(seed);
             }
             else
             {
@@ -1521,27 +1534,27 @@ namespace conlang_gen
                 //for each true statement, add a CreateAnAffixOrAux for that grammatical meaning
                 //tense rules. NOTE: for the program to work correctly the user should pick either future + notFuture, past + notPast or past + present + future
                 verbRules.notFuture = false;
-                CreateAnAffixOrAux(true, false, GrammaticalMeaning.notFuture);
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.notFuture);
 
                 verbRules.future = false;
-                CreateAnAffixOrAux(true, false, GrammaticalMeaning.future);
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.future);
 
                 verbRules.notPast = true;
-                CreateAnAffixOrAux(true, false, GrammaticalMeaning.notPast);
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.notPast);
 
                 verbRules.past = true;
-                CreateAnAffixOrAux(true, false, GrammaticalMeaning.past);
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.past);
 
                 verbRules.present = false;
-                CreateAnAffixOrAux(true, false, GrammaticalMeaning.present);
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.present);
 
                 //aspect = extension of action in time
                 verbRules.continuous = true; //continuous/progressive (action which is ongoing)
-                CreateAnAffixOrAux(true, false, GrammaticalMeaning.perfective, GrammaticalMeaning.present); 
-                CreateAnAffixOrAux(true, false, GrammaticalMeaning.continuous, GrammaticalMeaning.notPast);
-                CreateAnAffixOrAux(true, false, GrammaticalMeaning.perfective, GrammaticalMeaning.notFuture);
-                CreateAnAffixOrAux(true, false, GrammaticalMeaning.perfective, GrammaticalMeaning.future);
-                CreateAnAffixOrAux(true, false, GrammaticalMeaning.continuous, GrammaticalMeaning.past);
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.perfective, GrammaticalMeaning.present); 
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.continuous, GrammaticalMeaning.notPast);
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.perfective, GrammaticalMeaning.notFuture);
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.perfective, GrammaticalMeaning.future);
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.continuous, GrammaticalMeaning.past);
                 verbRules.perfective = false; //perfective (action seen as a completed whole)
 
                 //mood = reality of action
@@ -2985,8 +2998,8 @@ namespace conlang_gen
 
             if(setWordOrder) //CUSTOM
             {
-                verbPhraseRules.auxPlacementPre = true;
-                verbPhraseRules.auxPlacementPost = false;
+                verbPhraseRules.auxPlacementPre = false;
+                verbPhraseRules.auxPlacementPost = true;
 
                 verbPhraseRules.adverbPlacementPre = true;
                 verbPhraseRules.adverbPlacementPost = false;
@@ -3036,8 +3049,8 @@ namespace conlang_gen
             
             if (setWordOrder) //CUSTOM
             {
-                nounPhraseRules.auxPlacementPre = true;
-                nounPhraseRules.auxPlacementPost = false;
+                nounPhraseRules.auxPlacementPre = false;
+                nounPhraseRules.auxPlacementPost = true;
 
                 nounPhraseRules.adjectivePlacementPre = true;
                 nounPhraseRules.adjectivePlacementPost = false;
