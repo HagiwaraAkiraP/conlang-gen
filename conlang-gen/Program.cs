@@ -371,10 +371,9 @@ namespace conlang_gen
         static List<List<Consonant>> syllableCodaRuleFourFourth = new List<List<Consonant>>();
 
         static Random random1 = new Random();
-        static int seed = random1.Next();
+        //static int seed = random1.Next();
+        static int seed = 8;
         static Random random = new Random(seed);
-
-        //static Random random = new Random(118839579); //defined seed
 
         static bool debugEnglishLexicon = false;
 
@@ -415,7 +414,7 @@ namespace conlang_gen
                 Console.WriteLine();
             }
 
-            FileStream stream = new FileStream("C:\\Users\\akira\\Documents\\GitHub\\conlang-gen\\conlang-gen\\results\\results.txt", FileMode.Append);
+            FileStream stream = new FileStream("C:\\Users\\akira\\Documents\\GitHub\\conlang-gen\\conlang-gen\\results\\results2.txt", FileMode.Append);
 
             //creating
             //CreateWord("dog", WordType.noun, false);
@@ -433,7 +432,7 @@ namespace conlang_gen
             Clause clause1 = CreateClause("and", nom.symbol, acc.symbol, verb.symbol);
 
             //And the rich brother should rejoice.
-            nom = CreateNounPhrase("brother", Case.nominative, "rich", "", Definiteness.definite, Plurality.singular, Gender.masculine, false);
+            nom = CreateNounPhrase("sibling", Case.nominative, "rich", "", Definiteness.definite, Plurality.singular, Gender.masculine, false);
             verb = CreateVerbPhrase("rejoice", "", Tense.present, Modality.obligative);
 
             Clause clause2 = CreateClause("and", nom.symbol, "", verb.symbol);
@@ -496,7 +495,7 @@ namespace conlang_gen
             Console.WriteLine();
             Console.WriteLine("The fisherwoman is fishing in the lake near her small house. She caught nine fish. Three were rotting. Five were aberrant. One was healthy. The fisherwoman must catch a larger amount of fish. Or her children will starve.");
             Console.WriteLine(clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol);
-            
+
             using (StreamWriter sw = new StreamWriter(stream))
             {
                 //sw.WriteLine(seed + ": " + clause1.symbol + " " + clause2.symbol + " " + clause3.symbol);
@@ -536,14 +535,14 @@ namespace conlang_gen
                 Console.WriteLine(globalConsonantInventory[5].symbol);//g
 
                 //affricates
-                consonantInventory.Add(globalConsonantInventory[6]);
-                Console.WriteLine(globalConsonantInventory[6].symbol);//j
+                //consonantInventory.Add(globalConsonantInventory[6]);
+                //Console.WriteLine(globalConsonantInventory[6].symbol);//j
                 consonantInventory.Add(globalConsonantInventory[7]);
                 Console.WriteLine(globalConsonantInventory[7].symbol);//ch
                 //consonantInventory.Add(globalConsonantInventory[8]);
                 //Console.WriteLine(globalConsonantInventory[8].symbol);//dz
-                //consonantInventory.Add(globalConsonantInventory[9]);
-                //Console.WriteLine(globalConsonantInventory[9].symbol);//ts
+                consonantInventory.Add(globalConsonantInventory[9]);
+                Console.WriteLine(globalConsonantInventory[9].symbol);//ts
 
                 //fricatives
                 consonantInventory.Add(globalConsonantInventory[10]);
@@ -887,7 +886,7 @@ namespace conlang_gen
             if(setSyllableConstruction) //CUSTOM
             {
                 onsetLimit = 3;
-                codaLimit = 4;
+                codaLimit = 2;
 
                 Console.WriteLine(""); //take a new line
                 Console.WriteLine("onset limit = " + onsetLimit);
@@ -919,30 +918,27 @@ namespace conlang_gen
                         CreateNewCustomRule2Onset(8, true, 17, true);
                         CreateNewCustomRule2Onset(8, true, 19, true);
 
-                        CreateNewCustomRule2Onset(12, false, 0, true);
-                        CreateNewCustomRule2Onset(12, false, 8, true);
+                        CreateNewCustomRule2Onset(12, true, 0, true);
+                        CreateNewCustomRule2Onset(12, true, 8, true);
 
                         if (onsetLimit > 2) //if three or more onset consonants allowed
                         {
                             Console.WriteLine(""); //take a new line
                             Console.WriteLine("3 Onset Rules: ");
 
-                            CreateNewCustomRule3Onset(12, false, 0, true, 17, true);
-                            CreateNewCustomRule3Onset(12, false, 0, true, 19, true);
+                            CreateNewCustomRule3Onset(12, true, 0, true, 17, true);
+                            CreateNewCustomRule3Onset(12, true, 0, true, 19, true);
 
-                            CreateNewCustomRule3Onset(12, false, 15, true, 17, true);
-                            CreateNewCustomRule3Onset(12, false, 15, true, 19, true);
+                            CreateNewCustomRule3Onset(12, true, 15, true, 17, true);
+                            CreateNewCustomRule3Onset(12, true, 15, true, 19, true);
 
-                            CreateNewCustomRule3Onset(12, false, 8, true, 17, true);
-                            CreateNewCustomRule3Onset(12, false, 8, true, 19, true);
+                            CreateNewCustomRule3Onset(12, true, 8, true, 17, true);
+                            CreateNewCustomRule3Onset(12, true, 8, true, 19, true);
 
                             if (onsetLimit > 3) //if four onset consonants allowed
                             {
                                 Console.WriteLine(""); //take a new line
                                 Console.WriteLine("4 Onset Rules: ");
-
-                                CreateNewCustomRule4Onset(5, true, 4, false, 2, true, 0, false);
-                                CreateNewCustomRule4Onset(2, false, 8, false, 9, true, 0, false);
                             }
                         }
                     }
@@ -1520,19 +1516,31 @@ namespace conlang_gen
 
             if (setVerbRules) //CUSTOM
             {
+                random = new Random(seed);
+
                 //for each true statement, add a CreateAnAffixOrAux for that grammatical meaning
                 //tense rules. NOTE: for the program to work correctly the user should pick either future + notFuture, past + notPast or past + present + future
                 verbRules.notFuture = false;
+                CreateAnAffixOrAux(true, false, GrammaticalMeaning.notFuture);
+
                 verbRules.future = false;
+                CreateAnAffixOrAux(true, false, GrammaticalMeaning.future);
+
                 verbRules.notPast = true;
                 CreateAnAffixOrAux(true, false, GrammaticalMeaning.notPast);
+
                 verbRules.past = true;
                 CreateAnAffixOrAux(true, false, GrammaticalMeaning.past);
+
                 verbRules.present = false;
-                
+                CreateAnAffixOrAux(true, false, GrammaticalMeaning.present);
+
                 //aspect = extension of action in time
                 verbRules.continuous = true; //continuous/progressive (action which is ongoing)
-                CreateAnAffixOrAux(true, false, GrammaticalMeaning.continuous, GrammaticalMeaning.notPast); 
+                CreateAnAffixOrAux(true, false, GrammaticalMeaning.perfective, GrammaticalMeaning.present); 
+                CreateAnAffixOrAux(true, false, GrammaticalMeaning.continuous, GrammaticalMeaning.notPast);
+                CreateAnAffixOrAux(true, false, GrammaticalMeaning.perfective, GrammaticalMeaning.notFuture);
+                CreateAnAffixOrAux(true, false, GrammaticalMeaning.perfective, GrammaticalMeaning.future);
                 CreateAnAffixOrAux(true, false, GrammaticalMeaning.continuous, GrammaticalMeaning.past);
                 verbRules.perfective = false; //perfective (action seen as a completed whole)
 
@@ -1551,6 +1559,8 @@ namespace conlang_gen
                 //    verbRules.inferential = SetRuleRandom(); //speaker experienced the circumstance
                 //    verbRules.hearsay = SetRuleRandom();
                 //}
+
+                random = new Random(seed);
             }
             else
             {
@@ -2064,6 +2074,7 @@ namespace conlang_gen
         {
             if (setNounRules) //CUSTOM
             {
+                random = new Random(seed);
                 //for each true statement, add a CreateAnAffixOrAux for that grammatical meaning
                 //definiteness
                 nounRules.definite = true;
@@ -2078,6 +2089,7 @@ namespace conlang_gen
                 //CreateAnAffixOrAux(false, false, GrammaticalMeaning.masculine);
                 nounRules.neuter = false;
                 //CreateAnAffixOrAux(false, false, GrammaticalMeaning.neuter);
+                random = new Random(seed);
             }
             else
             {
