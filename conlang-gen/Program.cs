@@ -15,8 +15,8 @@ namespace conlang_gen
         approximantLiquid = 2,
         nasal = 3,
         fricative = 4,
-        affricate = 4,
-        plosive = 5
+        affricate = 5,
+        plosive = 6
     };
     enum AffixType
     {
@@ -96,7 +96,9 @@ namespace conlang_gen
         nominative,
         accusative,
 
-        possessive
+        possessive,
+
+        TEMP
     }
 
     enum WordOrder
@@ -193,15 +195,15 @@ namespace conlang_gen
         public bool notFuture = false;
 
         //aspect
-        public bool continuous = false; //progressive
-        public bool perfective = false; //aorist
+        public bool continuous = false;
+        public bool perfective = false;
 
         //mood
         public bool indicative = true; //always true
         public bool conditional = false;
         public bool obligative = false;
 
-        //evidentiality
+        //evidentiality (cut)
         public bool directKnowledge = false;
         public bool inferential = false;
         public bool hearsay = false;
@@ -231,37 +233,30 @@ namespace conlang_gen
 
     struct VerbPhraseRules() //this is very simplified verb phrase rules as the generator can only currently handle verb and noun phrases
     {
-        public bool auxPlacementPre;
-        public bool auxPlacementPost;
+        public bool auxPlacementPre = false;
+        public bool auxPlacementPost = false;
 
-        public bool adverbPlacementPre;
-        public bool adverbPlacementPost;
+        public bool adverbPlacementPre = false;
+        public bool adverbPlacementPost = false;
     }
 
     struct NounPhraseRules()
     {
-        public bool auxPlacementPre;
-        public bool auxPlacementPost;
+        public bool auxPlacementPre = false;
+        public bool auxPlacementPost = false;
 
-        public bool adjectivePlacementPre;
-        public bool adjectivePlacementPost;
+        public bool adjectivePlacementPre = false;
+        public bool adjectivePlacementPost = false;
 
-        public bool positionalPre;
-        public bool positionalPost;
+        public bool positionalPre = false;
+        public bool positionalPost = false;
     }
-
-    struct Pronoun()
-    {
-        public POV pov;
-        public Plurality pluralType;
-        public Gender gender;
-    }
-
 
     struct Affix()
     {
         public AffixType type;
         public string symbol = "";
+        public string englishSymbol = "";
 
         public List<GrammaticalMeaning> grammaticalMeanings = new List<GrammaticalMeaning>();
     }
@@ -269,6 +264,7 @@ namespace conlang_gen
     struct Auxillary()
     {
         public string symbol = "";
+        public string englishSymbol = "";
 
         public List<GrammaticalMeaning> grammaticalMeanings = new List<GrammaticalMeaning>();
     }
@@ -305,11 +301,6 @@ namespace conlang_gen
     
     internal class Program
     {
-        static Random random1 = new Random();
-        static int seed = random1.Next();
-        //static Random random = new Random();
-        static Random random = new Random(seed); //defined seed
-
         static List<Consonant> consonantInventory = new List<Consonant>();
         static List<Vowel> vowelInventory = new List<Vowel>();
 
@@ -379,7 +370,21 @@ namespace conlang_gen
         static List<List<Consonant>> syllableCodaRuleFourThird = new List<List<Consonant>>();
         static List<List<Consonant>> syllableCodaRuleFourFourth = new List<List<Consonant>>();
 
-        //
+        static Random random1 = new Random();
+        static int seed = random1.Next();
+        static Random random = new Random(seed);
+
+        //static Random random = new Random(118839579); //defined seed
+
+        static bool debugEnglishLexicon = false;
+
+        //Search for CUSTOM to find all places that rules can be customised to your liking
+        static bool setVerbRules = true;
+        static bool setNounRules = true;
+        static bool setSoundInventory = true;
+        static bool setSyllableConstruction = true;
+        static bool setWordOrder = true;
+
         static void Main()
         {
             Console.WriteLine("Hello World");
@@ -388,7 +393,7 @@ namespace conlang_gen
             //phonology
             CreateSoundInventory();
             CreateSyllableRules();
-            CreatePhonotacticWordRules();
+            //CreatePhonotacticWordRules();
 
             //morphology & syntax
             CreateVerbRules();
@@ -396,7 +401,19 @@ namespace conlang_gen
 
             CreateVerbPhraseRules();
             CreateNounPhraseRules();
-            CreateWordOrderRules();
+
+            if(!setWordOrder)
+            {
+                CreateWordOrderRules();
+            }
+            else
+            {
+                wordOrder = WordOrder.SVO; 
+                
+                Console.WriteLine();
+                Console.WriteLine("This language uses " + wordOrder.ToString() + " word ordering");
+                Console.WriteLine();
+            }
 
             FileStream stream = new FileStream("C:\\Users\\akira\\Documents\\GitHub\\conlang-gen\\conlang-gen\\results\\results.txt", FileMode.Append);
 
@@ -409,7 +426,7 @@ namespace conlang_gen
             //CreateVerbPhrase("run", "quickly", Tense.present, Modality.NULL, Aspect.NULL);
 
             //And the poor brother should rejoice in God's exaltation
-            NounPhrase nom = CreateNounPhrase("brother", Case.nominative, "poor", "", Definiteness.definite, Plurality.singular, Gender.masculine, false);
+            NounPhrase nom = CreateNounPhrase("sibling", Case.nominative, "poor", "", Definiteness.definite, Plurality.singular, Gender.masculine, false);
             NounPhrase acc = CreatePossessiveNounPhrase("God", Case.accusative, CreateNounPhrase("exaltation", Case.nominative), "", "in", Definiteness.NULL, Plurality.NULL, Gender.masculine);
             VerbPhrase verb = CreateVerbPhrase("rejoice", "", Tense.present, Modality.obligative);
 
@@ -436,16 +453,16 @@ namespace conlang_gen
 
 
 
-            //The fisherwoman is fishing in the lake near her house.
+            //The fisherwoman is fishing in the lake near her small house.
             nom = CreateNounPhrase("one who fishes", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
             verb = CreateVerbPhrase("fish", "", Tense.present, Modality.NULL, Aspect.continuous);
             NounPhrase appendVerb = CreateNounPhrase("lake", Case.nominative, "", "in", Definiteness.definite, Plurality.singular);
             NounPhrase appendVerb2 = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("house", Case.nominative), "small", "near", Definiteness.NULL, Plurality.NULL, Gender.feminine);
-            Clause clause4 = CreateClause("", nom.symbol, acc.symbol, verb.symbol + " " + appendVerb.symbol + " " + appendVerb2.symbol);
+            Clause clause4 = CreateClause("", nom.symbol, "", verb.symbol + " " + appendVerb.symbol + " " + appendVerb2.symbol);
 
             //She caught nine fish.
             nom = CreateNounPhrase("third person pronoun", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
-            acc = CreateNounPhrase("fish", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.feminine, false);
+            acc = CreateNounPhrase("fish", Case.nominative, "nine", "", Definiteness.NULL, Plurality.singular, Gender.feminine, false);
             verb = CreateVerbPhrase("catch", "", Tense.past);
             Clause clause5 = CreateClause("", nom.symbol, acc.symbol, verb.symbol);
 
@@ -477,12 +494,12 @@ namespace conlang_gen
             Clause clause10 = CreateClause("or", nom.symbol, "", verb.symbol);
 
             Console.WriteLine();
-            Console.WriteLine("The fisherwoman is fishing in the lake near her house. She caught nine fish. Three were rotting. Five were aberrant. One was healthy. The fisherwoman must catch a larger amount of fish. Or her children will starve.");
+            Console.WriteLine("The fisherwoman is fishing in the lake near her small house. She caught nine fish. Three were rotting. Five were aberrant. One was healthy. The fisherwoman must catch a larger amount of fish. Or her children will starve.");
             Console.WriteLine(clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol);
             
             using (StreamWriter sw = new StreamWriter(stream))
             {
-                sw.WriteLine(seed + ": " + clause1.symbol + " " + clause2.symbol + " " + clause3.symbol);
+                //sw.WriteLine(seed + ": " + clause1.symbol + " " + clause2.symbol + " " + clause3.symbol);
                 sw.WriteLine(seed + ": " + clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol);
             }
         }
@@ -495,21 +512,139 @@ namespace conlang_gen
             PopulateGlobalConsonantInventory();
             PopulateGlobalVowelInventory();
 
-            //choose a number of consonants to include (5 to 32)
-            int noConsonants = random.Next(5, 33);
-            Console.WriteLine("conConsonants = " + noConsonants);
+            int noConsonants = 0;
+            int noVowels = 0;
+            int pairs = 0;
 
-            //choose that number of random consonants
-            globalConsonantInventory = globalConsonantInventory.OrderBy(x => random.Next()).ToArray();
-            for (int i = 0; i < noConsonants; i++)
+            if (setSoundInventory) //CUSTOM
             {
-                globalConsonantInventory[i].ID = i;
-                consonantInventory.Add(globalConsonantInventory[i]);
-                Console.WriteLine(consonantInventory[i].symbol);
+                pairs = 0; //0 = no pairs, anything higher = pairs
+
+                //it is recommended to have a variety of different types of consonants
+                //plosives
+                consonantInventory.Add(globalConsonantInventory[0]);
+                Console.WriteLine(globalConsonantInventory[0].symbol);//b
+                consonantInventory.Add(globalConsonantInventory[1]);
+                Console.WriteLine(globalConsonantInventory[1].symbol);//p
+                consonantInventory.Add(globalConsonantInventory[2]);
+                Console.WriteLine(globalConsonantInventory[2].symbol);//t
+                consonantInventory.Add(globalConsonantInventory[3]);
+                Console.WriteLine(globalConsonantInventory[3].symbol);//d
+                consonantInventory.Add(globalConsonantInventory[4]);
+                Console.WriteLine(globalConsonantInventory[4].symbol);//k
+                consonantInventory.Add(globalConsonantInventory[5]);
+                Console.WriteLine(globalConsonantInventory[5].symbol);//g
+
+                //affricates
+                consonantInventory.Add(globalConsonantInventory[6]);
+                Console.WriteLine(globalConsonantInventory[6].symbol);//j
+                consonantInventory.Add(globalConsonantInventory[7]);
+                Console.WriteLine(globalConsonantInventory[7].symbol);//ch
+                //consonantInventory.Add(globalConsonantInventory[8]);
+                //Console.WriteLine(globalConsonantInventory[8].symbol);//dz
+                //consonantInventory.Add(globalConsonantInventory[9]);
+                //Console.WriteLine(globalConsonantInventory[9].symbol);//ts
+
+                //fricatives
+                consonantInventory.Add(globalConsonantInventory[10]);
+                Console.WriteLine(globalConsonantInventory[10].symbol);//v
+                consonantInventory.Add(globalConsonantInventory[11]);
+                Console.WriteLine(globalConsonantInventory[11].symbol);//f
+                //consonantInventory.Add(globalConsonantInventory[12]);
+                //Console.WriteLine(globalConsonantInventory[12].symbol);//th
+                //consonantInventory.Add(globalConsonantInventory[13]);
+                //Console.WriteLine(globalConsonantInventory[13].symbol);//th
+                consonantInventory.Add(globalConsonantInventory[14]);
+                Console.WriteLine(globalConsonantInventory[14].symbol);//th
+                consonantInventory.Add(globalConsonantInventory[15]);
+                //Console.WriteLine(globalConsonantInventory[15].symbol);//f
+                //consonantInventory.Add(globalConsonantInventory[16]);
+                Console.WriteLine(globalConsonantInventory[16].symbol);//z
+                consonantInventory.Add(globalConsonantInventory[17]);
+                Console.WriteLine(globalConsonantInventory[17].symbol);//s
+                //consonantInventory.Add(globalConsonantInventory[18]);
+                //Console.WriteLine(globalConsonantInventory[18].symbol);//zh
+                consonantInventory.Add(globalConsonantInventory[19]);
+                Console.WriteLine(globalConsonantInventory[19].symbol);//sh
+                consonantInventory.Add(globalConsonantInventory[20]);
+                Console.WriteLine(globalConsonantInventory[20].symbol);//h
+                //consonantInventory.Add(globalConsonantInventory[21]);
+                //Console.WriteLine(globalConsonantInventory[21].symbol);//h
+                //consonantInventory.Add(globalConsonantInventory[22]);
+                //Console.WriteLine(globalConsonantInventory[22].symbol);//jh
+
+                //nasals
+                consonantInventory.Add(globalConsonantInventory[23]);
+                Console.WriteLine(globalConsonantInventory[23].symbol);//m
+                //consonantInventory.Add(globalConsonantInventory[24]);
+                //Console.WriteLine(globalConsonantInventory[24].symbol);//m
+                consonantInventory.Add(globalConsonantInventory[25]);
+                Console.WriteLine(globalConsonantInventory[25].symbol);//n
+                //consonantInventory.Add(globalConsonantInventory[26]);
+                //Console.WriteLine(globalConsonantInventory[26].symbol);//n
+
+                //approximant glides
+                consonantInventory.Add(globalConsonantInventory[27]);
+                Console.WriteLine(globalConsonantInventory[27].symbol);//y
+                consonantInventory.Add(globalConsonantInventory[28]);
+                Console.WriteLine(globalConsonantInventory[28].symbol);//w
+
+                //approximant liquids
+                consonantInventory.Add(globalConsonantInventory[29]);
+                Console.WriteLine(globalConsonantInventory[29].symbol); //r
+                consonantInventory.Add(globalConsonantInventory[30]);
+                Console.WriteLine(globalConsonantInventory[30].symbol);//l
+                //consonantInventory.Add(globalConsonantInventory[31]);
+                //Console.WriteLine(globalConsonantInventory[31].symbol);//l
+
+                noConsonants = consonantInventory.Count();
+
+                vowelInventory.Add(globalVowelInventory[0]);
+                Console.WriteLine(globalVowelInventory[0].symbol); //a
+                vowelInventory.Add(globalVowelInventory[1]);
+                Console.WriteLine(globalVowelInventory[1].symbol);//e
+                vowelInventory.Add(globalVowelInventory[2]);
+                Console.WriteLine(globalVowelInventory[2].symbol);//i
+                vowelInventory.Add(globalVowelInventory[3]);
+                Console.WriteLine(globalVowelInventory[3].symbol);//o
+                //vowelInventory.Add(globalVowelInventory[4]);
+                //Console.WriteLine(globalVowelInventory[4].symbol);//ó
+                vowelInventory.Add(globalVowelInventory[5]);
+                Console.WriteLine(globalVowelInventory[5].symbol);//u
+
+                noVowels = vowelInventory.Count();
+            }
+            else
+            {
+                //choose a number of consonants to include (5 to 32)
+                noConsonants = random.Next(5, 33);
+                Console.WriteLine("conConsonants = " + noConsonants);
+
+                //choose that number of random consonants
+                globalConsonantInventory = globalConsonantInventory.OrderBy(x => random.Next()).ToArray();
+                for (int i = 0; i < noConsonants; i++)
+                {
+                    globalConsonantInventory[i].ID = i;
+                    consonantInventory.Add(globalConsonantInventory[i]);
+                    Console.WriteLine(consonantInventory[i].symbol);
+                }
+
+                pairs = random.Next(0, 10);
+
+                //choose a number of vowels (2 to 6)
+                noVowels = random.Next(2, 7);
+                Console.WriteLine("noVowels = " + noVowels);
+
+                //choose that number of random vowels
+                globalVowelInventory = globalVowelInventory.OrderBy(x => random.Next()).ToArray();
+                for (int i = 0; i < noVowels; i++)
+                {
+                    vowelInventory.Add(globalVowelInventory[i]);
+                    Console.WriteLine(vowelInventory[i].symbol);
+                }
             }
 
             //choose whether to include pairs (90% yes, 10% no, some pairs may be included by random)
-            int pairs = random.Next(0, 10);
             if (pairs > 0)
             {
                 Console.WriteLine("pairs = true");
@@ -532,18 +667,6 @@ namespace conlang_gen
                         }
                     }
                 }
-            }
-
-            //choose a number of vowels (2 to 6)
-            int noVowels = random.Next(2, 7);
-            Console.WriteLine("noVowels = " + noVowels);
-
-            //choose that number of random vowels
-            globalVowelInventory = globalVowelInventory.OrderBy(x => random.Next()).ToArray();
-            for (int i = 0; i < noVowels; i++)
-            {
-                vowelInventory.Add(globalVowelInventory[i]);
-                Console.WriteLine(vowelInventory[i].symbol);
             }
 
             void PopulateGlobalConsonantInventory()
@@ -761,323 +884,624 @@ namespace conlang_gen
             //consonant limit (onset and coda - between 0 and 4) onset + coda > 0
 
             //here user can set their own limits to define their own rules
-            onsetLimit = random.Next(0, 5);
-            codaLimit = random.Next(0, 5);
-
-            if (onsetLimit + codaLimit == 0)
+            if(setSyllableConstruction) //CUSTOM
             {
-                int coin = random.Next(0, 2);
-                if (coin == 0)
-                {
-                    onsetLimit = 1;
-                }
-                else
-                {
-                    codaLimit = 1;
-                }
-            }
-
-            Console.WriteLine(""); //take a new line
-            Console.WriteLine("onset limit = " + onsetLimit);
-            Console.WriteLine("coda limit = " + codaLimit);
-
-            //onset rules (only apply if onset > 0): for each number of onset different rules
-            //1: single consonants (all except)
-            if (onsetLimit > 0) //if onsets allowed
-            {
-                consonantInventory = consonantInventory.OrderBy(x => random.Next()).ToList(); //shuffle consonant inventory
-
-                //how many rules for 1 onset are there?
-                int ruleNo = random.Next(0, 3);
-                
-                if(ruleNo >= consonantInventory.Count)
-                {
-                    ruleNo = 1;
-                }
+                onsetLimit = 3;
+                codaLimit = 4;
 
                 Console.WriteLine(""); //take a new line
-                Console.WriteLine("1 Onset Rules: " + ruleNo);
-                for (int i = 0; i < ruleNo; i++) //create rules
-                { 
-                    syllableOnsetRuleOneExcluded.Add(consonantInventory[i]);
-
-                    Console.WriteLine("exclude " + consonantInventory[i].symbol);
-                }
-
-                if (onsetLimit > 1) //if two or more onset consonants allowed
+                Console.WriteLine("onset limit = " + onsetLimit);
+                Console.WriteLine("coda limit = " + codaLimit);//onset rules (only apply if onset > 0): for each number of onset different rules
+                                                               //1: single consonants (all except)
+                if (onsetLimit > 0) //if onsets allowed
                 {
-                    //2: based on types (voiced fricative or affricate (all except SSP or non SSP) + nasal or liquid
-                    ruleNo = random.Next(0, 5);
-
                     Console.WriteLine(""); //take a new line
-                    Console.WriteLine("2 Onset Rules: " + ruleNo);
-                    for (int i = 0; i < ruleNo; i++)
+                    Console.WriteLine("1 Onset Rules: ");
+
+                    //define consonants which can't exist alone as onsets
+                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[0]);
+                    //Console.WriteLine("exclude " + consonantInventory[0].symbol);
+                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[2]);
+                    //Console.WriteLine("exclude " + consonantInventory[2].symbol);
+                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[6]);
+                    //Console.WriteLine("exclude " + consonantInventory[6].symbol);
+                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[9]);
+                    //Console.WriteLine("exclude " + consonantInventory[9].symbol);
+
+                    if (onsetLimit > 1) //if two or more onset consonants allowed
                     {
-                        List<Consonant> first = new List<Consonant>();
-                        List<Consonant> second = new List<Consonant>();
-
-                        StartRule(ref first);
-                        CreateRule(first, ref second);
-
-                        //add a new rule
-                        syllableOnsetRuleTwoFirst.Add(first);
-                        syllableOnsetRuleTwoSecond.Add(second);
-
                         Console.WriteLine(""); //take a new line
-                    }                        
+                        Console.WriteLine("2 Onset Rules: ");
+                        
+                        CreateNewCustomRule2Onset(0, true, 17, true); 
+                        CreateNewCustomRule2Onset(0, true, 19, true);
 
-                    if (onsetLimit > 2) //if three or more onset consonants allowed
-                    {
-                        //3: based on individual sounds (x (SSP or non SSP) + type + type
-                        ruleNo = random.Next(0, 4);
+                        CreateNewCustomRule2Onset(8, true, 17, true);
+                        CreateNewCustomRule2Onset(8, true, 19, true);
 
-                        Console.WriteLine(""); //take a new line
-                        Console.WriteLine("3 Onset Rules: " + ruleNo);
-                        for (int i = 0; i < ruleNo; i++)
+                        CreateNewCustomRule2Onset(12, false, 0, true);
+                        CreateNewCustomRule2Onset(12, false, 8, true);
+
+                        if (onsetLimit > 2) //if three or more onset consonants allowed
                         {
-                            List<Consonant> first = new List<Consonant>();
-                            List<Consonant> second = new List<Consonant>();
-                            List<Consonant> third = new List<Consonant>();
-
-                            StartRule(ref first);
-                            CreateRule(first, ref second);
-                            CreateRule(second, ref third);
-
-                            //add a new rule
-                            syllableOnsetRuleThreeFirst.Add(first);
-                            syllableOnsetRuleThreeSecond.Add(second);
-                            syllableOnsetRuleThreeThird.Add(third);
-
                             Console.WriteLine(""); //take a new line
-                        }
+                            Console.WriteLine("3 Onset Rules: ");
 
+                            CreateNewCustomRule3Onset(12, false, 0, true, 17, true);
+                            CreateNewCustomRule3Onset(12, false, 0, true, 19, true);
 
-                        if (onsetLimit > 3) //if four onset consonants allowed
-                        {
-                            //4: based on individual sounds (x + y + type + type)
-                            ruleNo = random.Next(0, 3);
+                            CreateNewCustomRule3Onset(12, false, 15, true, 17, true);
+                            CreateNewCustomRule3Onset(12, false, 15, true, 19, true);
 
-                            Console.WriteLine(""); //take a new line
-                            Console.WriteLine("4 Onset Rules: " + ruleNo);
-                            for (int i = 0; i < ruleNo; i++)
+                            CreateNewCustomRule3Onset(12, false, 8, true, 17, true);
+                            CreateNewCustomRule3Onset(12, false, 8, true, 19, true);
+
+                            if (onsetLimit > 3) //if four onset consonants allowed
                             {
-                                List<Consonant> first = new List<Consonant>();
-                                List<Consonant> second = new List<Consonant>();
-                                List<Consonant> third = new List<Consonant>();
-                                List<Consonant> fourth = new List<Consonant>();
-
-                                StartRule(ref first);
-                                CreateRule(first, ref second);
-                                CreateRule(second, ref third);
-                                CreateRule(third, ref fourth);
-
-                                //add a new rule
-                                syllableOnsetRuleFourFirst.Add(first);
-                                syllableOnsetRuleFourSecond.Add(second);
-                                syllableOnsetRuleFourThird.Add(third);
-                                syllableOnsetRuleFourFourth.Add(fourth);
-
                                 Console.WriteLine(""); //take a new line
+                                Console.WriteLine("4 Onset Rules: ");
+
+                                CreateNewCustomRule4Onset(5, true, 4, false, 2, true, 0, false);
+                                CreateNewCustomRule4Onset(2, false, 8, false, 9, true, 0, false);
+                            }
+                        }
+                    }
+                }
+                if (codaLimit > 0) //if codas allowed
+                {
+                    Console.WriteLine(""); //take a new line
+                    Console.WriteLine("1 Coda Rules: ");
+
+                    //define consonants which can't exist alone as codas
+                    syllableCodaRuleOneExcluded.Add(consonantInventory[14]);
+                    Console.WriteLine("exclude " + consonantInventory[14].symbol);
+                    syllableCodaRuleOneExcluded.Add(consonantInventory[18]);
+                    Console.WriteLine("exclude " + consonantInventory[18].symbol);
+                    syllableCodaRuleOneExcluded.Add(consonantInventory[6]);
+                    Console.WriteLine("exclude " + consonantInventory[6].symbol);
+                    syllableCodaRuleOneExcluded.Add(consonantInventory[19]);
+                    Console.WriteLine("exclude " + consonantInventory[19].symbol);
+
+                    if (codaLimit > 1) //if two or more coda consonants allowed
+                    {
+                        Console.WriteLine(""); //take a new line
+                        Console.WriteLine("2 Coda Rules: ");
+
+                        //create a new rule for each rule
+                        CreateNewCustomRule2Coda(0, true, 20, true);
+                        CreateNewCustomRule2Coda(6, true, 20, true);
+                        CreateNewCustomRule2Coda(8, true, 20, true); 
+                        CreateNewCustomRule2Coda(15, true, 20, true);
+                        CreateNewCustomRule2Coda(19, false, 20, false);
+
+                        CreateNewCustomRule2Coda(0, true, 15, true);
+                        CreateNewCustomRule2Coda(6, true, 15, true);
+                        CreateNewCustomRule2Coda(8, true, 15, true);
+
+                        CreateNewCustomRule2Coda(0, true, 8, true);
+                        //CreateNewCustomRule2Coda(8, true, 8, true);
+
+                        //CreateNewCustomRule2Coda(0, true, 0, true);
+
+                        if (codaLimit > 2) //if three or more coda consonants allowed
+                        {
+                            Console.WriteLine(""); //take a new line
+                            Console.WriteLine("3 Coda Rules: ");
+
+                            //CreateNewCustomRule3Coda(8, true, 8, true, 8, true);
+                            //CreateNewCustomRule3Coda(0, true, 0, true, 8, true);
+
+                            CreateNewCustomRule3Coda(0, true, 6, true, 19, true);
+                            //CreateNewCustomRule3Coda(19, true, 6, true, 6, true);
+
+                            CreateNewCustomRule3Coda(0, true, 8, true, 19, true);
+                            CreateNewCustomRule3Coda(6, true, 8, true, 19, true);
+                            //CreateNewCustomRule3Coda(19, true, 8, true, 8, true);
+
+                            CreateNewCustomRule3Coda(0, true, 15, true, 19, true);
+                            CreateNewCustomRule3Coda(6, true, 15, true, 19, true);
+                            CreateNewCustomRule3Coda(8, true, 15, true, 19, true);
+                            //CreateNewCustomRule3Coda(19, true, 15, true, 15, true);
+
+                            CreateNewCustomRule3Coda(0, true, 17, true, 19, true);
+                            CreateNewCustomRule3Coda(6, true, 17, true, 19, true);
+                            CreateNewCustomRule3Coda(8, true, 17, true, 19, true);
+                            CreateNewCustomRule3Coda(15, true, 17, true, 19, true);
+                            //CreateNewCustomRule3Coda(19, true, 17, true, 17, true);
+
+                            //CreateNewCustomRule3Coda(19, true, 19, true, 0, true);
+                            //CreateNewCustomRule3Coda(19, true, 19, true, 6, true);
+                            //CreateNewCustomRule3Coda(19, true, 19, true, 8, true);
+                            //CreateNewCustomRule3Coda(19, true, 19, true, 15, true);
+                            //CreateNewCustomRule3Coda(19, true, 19, true, 17, true);
+                            //CreateNewCustomRule3Coda(19, true, 19, true, 19, true);
+
+                            //CreateNewCustomRule3Coda(15, true, 0, true, 0, true); 
+                            CreateNewCustomRule3Coda(8, true, 0, true, 15, true);
+
+                            if (codaLimit > 3) //if four coda consonants allowed
+                            {
+                                Console.WriteLine(""); //take a new line
+                                Console.WriteLine("4 Coda Rules: ");
+
+                                CreateNewCustomRule4Coda(8, true, 6, true, 0, true, 15, true);
                             }
                         }
                     }
                 }
             }
-
-            //coda rules (only apply if coda > 0)
-            if (codaLimit > 0) //if codas allowed
+            else
             {
-                consonantInventory = consonantInventory.OrderBy(x => random.Next()).ToList(); //shuffle consonant inventory
+                onsetLimit = random.Next(0, 5);
+                codaLimit = random.Next(0, 5);
 
-                //how many rules for 1 onset are there?
-                int ruleNo = random.Next(0, 3);
-
-                if (ruleNo >= consonantInventory.Count)
+                if (onsetLimit + codaLimit == 0)
                 {
-                    ruleNo = 1;
+                    int coin = random.Next(0, 2);
+                    if (coin == 0)
+                    {
+                        onsetLimit = 1;
+                    }
+                    else
+                    {
+                        codaLimit = 1;
+                    }
                 }
 
                 Console.WriteLine(""); //take a new line
-                Console.WriteLine("1 Coda Rules: " + ruleNo);
-                for (int i = 0; i < ruleNo; i++) //create rules
-                {
-                    syllableCodaRuleOneExcluded.Add(consonantInventory[i]);
-                    Console.WriteLine("exclude " + consonantInventory[i].symbol);
-                }
-
-                if (codaLimit > 1) //if two or more coda consonants allowed
-                {
-                    //2: based on types (voiced fricative or affricate (all except SSP or non SSP) + nasal or liquid
-                    ruleNo = random.Next(0, 5);
-
-                    Console.WriteLine(""); //take a new line
-                    Console.WriteLine("2 Coda Rules: " + ruleNo);
-                    for (int i = 0; i < ruleNo; i++)
-                    {
-                        List<Consonant> first = new List<Consonant>();
-                        List<Consonant> second = new List<Consonant>();
-
-                        StartRule(ref first);
-                        CreateRule(first, ref second);
-
-                        //add a new rule
-                        syllableCodaRuleTwoFirst.Add(first);
-                        syllableCodaRuleTwoSecond.Add(second);
-
-                        Console.WriteLine(""); //take a new line
-                    }
-
-                    if (codaLimit > 2) //if three or more coda consonants allowed
-                    {
-                        //3: based on individual sounds (x (SSP or non SSP) + type + type
-                        ruleNo = random.Next(0, 4);
-
-                        Console.WriteLine(""); //take a new line
-                        Console.WriteLine("3 Coda Rules: " + ruleNo);
-                        for (int i = 0; i < ruleNo; i++)
-                        {
-                            List<Consonant> first = new List<Consonant>();
-                            List<Consonant> second = new List<Consonant>();
-                            List<Consonant> third = new List<Consonant>();
-
-                            StartRule(ref first);
-                            CreateRule(first, ref second);
-                            CreateRule(second, ref third);
-
-                            //add a new rule
-                            syllableCodaRuleThreeFirst.Add(first);
-                            syllableCodaRuleThreeSecond.Add(second);
-                            syllableCodaRuleThreeThird.Add(third);
-
-                            Console.WriteLine(""); //take a new line
-                        }
-
-
-                        if (codaLimit > 3) //if four coda consonants allowed
-                        {
-                            //4: based on individual sounds (x + y + type + type)
-                            ruleNo = random.Next(0, 3);
-
-                            Console.WriteLine(""); //take a new line
-                            Console.WriteLine("4 Coda Rules: " + ruleNo);
-                            for (int i = 0; i < ruleNo; i++)
-                            {
-                                List<Consonant> first = new List<Consonant>();
-                                List<Consonant> second = new List<Consonant>();
-                                List<Consonant> third = new List<Consonant>();
-                                List<Consonant> fourth = new List<Consonant>();
-
-                                StartRule(ref first);
-                                CreateRule(first, ref second);
-                                CreateRule(second, ref third);
-                                CreateRule(third, ref fourth);
-
-                                //add a new rule
-                                syllableCodaRuleFourFirst.Add(first);
-                                syllableCodaRuleFourSecond.Add(second);
-                                syllableCodaRuleFourThird.Add(third);
-                                syllableCodaRuleFourFourth.Add(fourth);
-
-                                Console.WriteLine(""); //take a new line
-                            }
-                        }
-                    }
-                }
-            }
-
-            void StartRule (ref List<Consonant> first)
-            {
-                //type(s) or sound + type(s) or sound
-                int typeNo = random.Next(1, 6); //choose a consonant type at random
-
-                if (random.Next(0, 2) == 0) //get the first part of the rule
+                Console.WriteLine("onset limit = " + onsetLimit);
+                Console.WriteLine("coda limit = " + codaLimit);//onset rules (only apply if onset > 0): for each number of onset different rules
+                                                               //1: single consonants (all except)
+                if (onsetLimit > 0) //if onsets allowed
                 {
                     consonantInventory = consonantInventory.OrderBy(x => random.Next()).ToList(); //shuffle consonant inventory
-                    first.Add(consonantInventory[0]); //add a random consonant
 
-                    Console.Write("The single consonant " + first[0].symbol + " begins/end the syllable ");
+                    //how many rules for 1 onset are there?
+                    int ruleNo = random.Next(0, 3);
+
+                    if (ruleNo >= consonantInventory.Count)
+                    {
+                        ruleNo = 1;
+                    }
+
+                    Console.WriteLine(""); //take a new line
+                    Console.WriteLine("1 Onset Rules: " + ruleNo);
+                    for (int i = 0; i < ruleNo; i++) //create rules
+                    {
+                        syllableOnsetRuleOneExcluded.Add(consonantInventory[i]);
+
+                        Console.WriteLine("exclude " + consonantInventory[i].symbol);
+                    }
+
+                    if (onsetLimit > 1) //if two or more onset consonants allowed
+                    {
+                        //2: based on types (voiced fricative or affricate (all except SSP or non SSP) + nasal or liquid
+                        ruleNo = random.Next(0, 5);
+
+                        Console.WriteLine(""); //take a new line
+                        Console.WriteLine("2 Onset Rules: " + ruleNo);
+                        for (int i = 0; i < ruleNo; i++)
+                        {
+                            List<Consonant> first = new List<Consonant>();
+                            List<Consonant> second = new List<Consonant>();
+
+                            StartRule(ref first);
+                            CreateRule(first, ref second);
+
+                            //add a new rule
+                            syllableOnsetRuleTwoFirst.Add(first);
+                            syllableOnsetRuleTwoSecond.Add(second);
+
+                            Console.WriteLine(""); //take a new line
+                        }
+
+                        if (onsetLimit > 2) //if three or more onset consonants allowed
+                        {
+                            //3: based on individual sounds (x (SSP or non SSP) + type + type
+                            ruleNo = random.Next(0, 4);
+
+                            Console.WriteLine(""); //take a new line
+                            Console.WriteLine("3 Onset Rules: " + ruleNo);
+                            for (int i = 0; i < ruleNo; i++)
+                            {
+                                List<Consonant> first = new List<Consonant>();
+                                List<Consonant> second = new List<Consonant>();
+                                List<Consonant> third = new List<Consonant>();
+
+                                StartRule(ref first);
+                                CreateRule(first, ref second);
+                                CreateRule(second, ref third);
+
+                                //add a new rule
+                                syllableOnsetRuleThreeFirst.Add(first);
+                                syllableOnsetRuleThreeSecond.Add(second);
+                                syllableOnsetRuleThreeThird.Add(third);
+
+                                Console.WriteLine(""); //take a new line
+                            }
+
+
+                            if (onsetLimit > 3) //if four onset consonants allowed
+                            {
+                                //4: based on individual sounds (x + y + type + type)
+                                ruleNo = random.Next(0, 3);
+
+                                Console.WriteLine(""); //take a new line
+                                Console.WriteLine("4 Onset Rules: " + ruleNo);
+                                for (int i = 0; i < ruleNo; i++)
+                                {
+                                    List<Consonant> first = new List<Consonant>();
+                                    List<Consonant> second = new List<Consonant>();
+                                    List<Consonant> third = new List<Consonant>();
+                                    List<Consonant> fourth = new List<Consonant>();
+
+                                    StartRule(ref first);
+                                    CreateRule(first, ref second);
+                                    CreateRule(second, ref third);
+                                    CreateRule(third, ref fourth);
+
+                                    //add a new rule
+                                    syllableOnsetRuleFourFirst.Add(first);
+                                    syllableOnsetRuleFourSecond.Add(second);
+                                    syllableOnsetRuleFourThird.Add(third);
+                                    syllableOnsetRuleFourFourth.Add(fourth);
+
+                                    Console.WriteLine(""); //take a new line
+                                }
+                            }
+                        }
+                    }
                 }
+
+                //coda rules (only apply if coda > 0)
+                if (codaLimit > 0) //if codas allowed
+                {
+                    consonantInventory = consonantInventory.OrderBy(x => random.Next()).ToList(); //shuffle consonant inventory
+
+                    //how many rules for 1 onset are there?
+                    int ruleNo = random.Next(0, 3);
+
+                    if (ruleNo >= consonantInventory.Count)
+                    {
+                        ruleNo = 1;
+                    }
+
+                    Console.WriteLine(""); //take a new line
+                    Console.WriteLine("1 Coda Rules: " + ruleNo);
+                    for (int i = 0; i < ruleNo; i++) //create rules
+                    {
+                        syllableCodaRuleOneExcluded.Add(consonantInventory[i]);
+                        Console.WriteLine("exclude " + consonantInventory[i].symbol);
+                    }
+
+                    if (codaLimit > 1) //if two or more coda consonants allowed
+                    {
+                        //2: based on types (voiced fricative or affricate (all except SSP or non SSP) + nasal or liquid
+                        ruleNo = random.Next(0, 5);
+
+                        Console.WriteLine(""); //take a new line
+                        Console.WriteLine("2 Coda Rules: " + ruleNo);
+                        for (int i = 0; i < ruleNo; i++)
+                        {
+                            List<Consonant> first = new List<Consonant>();
+                            List<Consonant> second = new List<Consonant>();
+
+                            StartRule(ref first);
+                            CreateRule(first, ref second);
+
+                            //add a new rule
+                            syllableCodaRuleTwoFirst.Add(first);
+                            syllableCodaRuleTwoSecond.Add(second);
+
+                            Console.WriteLine(""); //take a new line
+                        }
+
+                        if (codaLimit > 2) //if three or more coda consonants allowed
+                        {
+                            //3: based on individual sounds (x (SSP or non SSP) + type + type
+                            ruleNo = random.Next(0, 4);
+
+                            Console.WriteLine(""); //take a new line
+                            Console.WriteLine("3 Coda Rules: " + ruleNo);
+                            for (int i = 0; i < ruleNo; i++)
+                            {
+                                List<Consonant> first = new List<Consonant>();
+                                List<Consonant> second = new List<Consonant>();
+                                List<Consonant> third = new List<Consonant>();
+
+                                StartRule(ref first);
+                                CreateRule(first, ref second);
+                                CreateRule(second, ref third);
+
+                                //add a new rule
+                                syllableCodaRuleThreeFirst.Add(first);
+                                syllableCodaRuleThreeSecond.Add(second);
+                                syllableCodaRuleThreeThird.Add(third);
+
+                                Console.WriteLine(""); //take a new line
+                            }
+
+
+                            if (codaLimit > 3) //if four coda consonants allowed
+                            {
+                                //4: based on individual sounds (x + y + type + type)
+                                ruleNo = random.Next(0, 3);
+
+                                Console.WriteLine(""); //take a new line
+                                Console.WriteLine("4 Coda Rules: " + ruleNo);
+                                for (int i = 0; i < ruleNo; i++)
+                                {
+                                    List<Consonant> first = new List<Consonant>();
+                                    List<Consonant> second = new List<Consonant>();
+                                    List<Consonant> third = new List<Consonant>();
+                                    List<Consonant> fourth = new List<Consonant>();
+
+                                    StartRule(ref first);
+                                    CreateRule(first, ref second);
+                                    CreateRule(second, ref third);
+                                    CreateRule(third, ref fourth);
+
+                                    //add a new rule
+                                    syllableCodaRuleFourFirst.Add(first);
+                                    syllableCodaRuleFourSecond.Add(second);
+                                    syllableCodaRuleFourThird.Add(third);
+                                    syllableCodaRuleFourFourth.Add(fourth);
+
+                                    Console.WriteLine(""); //take a new line
+                                }
+                            }
+                        }
+                    }
+                }
+            }            
+
+            void CreateNewCustomRule2Coda(int firstCon, bool firstType, int secondCon, bool secondType)
+            {
+                List<Consonant> first = new List<Consonant>();
+                List<Consonant> second = new List<Consonant>();
+
+                StartRule(ref first, firstCon, firstType); //the bit that allows you to change things are the second two variables
+                                               //the integer chooses the consonant, and the boolean chooses whether it is the specific consonant of the consonant type
+                CreateRule(first, ref second, secondCon, secondType);
+
+                //add a new rule
+                syllableCodaRuleTwoFirst.Add(first);
+                syllableCodaRuleTwoSecond.Add(second);
+
+                Console.WriteLine(""); //take a new line
+            }
+
+            void CreateNewCustomRule3Coda(int firstCon, bool firstType, int secondCon, bool secondType, int thirdCon, bool thirdType)
+            {
+                List<Consonant> first = new List<Consonant>();
+                List<Consonant> second = new List<Consonant>();
+                List<Consonant> third = new List<Consonant>();
+
+                StartRule(ref first, firstCon, firstType);
+                CreateRule(first, ref second, secondCon, secondType);
+                CreateRule(second, ref third, thirdCon, thirdType);
+
+                //add a new rule
+                syllableCodaRuleThreeFirst.Add(first);
+                syllableCodaRuleThreeSecond.Add(second);
+                syllableCodaRuleThreeThird.Add(third);
+
+                Console.WriteLine(""); //take a new line
+            }
+
+            void CreateNewCustomRule4Coda(int firstCon, bool firstType, int secondCon, bool secondType, int thirdCon, bool thirdType, int fourthCon, bool fourthType)
+            {
+                List<Consonant> first = new List<Consonant>();
+                List<Consonant> second = new List<Consonant>();
+                List<Consonant> third = new List<Consonant>();
+                List<Consonant> fourth = new List<Consonant>();
+
+                StartRule(ref first, firstCon, firstType);
+                CreateRule(first, ref second, secondCon, secondType);
+                CreateRule(second, ref third, thirdCon, thirdType);
+                CreateRule(third, ref fourth, fourthCon, fourthType);
+
+                //add a new rule
+                syllableCodaRuleFourFirst.Add(first);
+                syllableCodaRuleFourSecond.Add(second);
+                syllableCodaRuleFourThird.Add(third);
+                syllableCodaRuleFourFourth.Add(fourth);
+
+                Console.WriteLine(""); //take a new line
+            }
+            
+            void CreateNewCustomRule2Onset(int firstCon, bool firstType, int secondCon, bool secondType)
+            {
+                List<Consonant> first = new List<Consonant>();
+                List<Consonant> second = new List<Consonant>();
+
+                StartRule(ref first, firstCon, firstType); //the bit that allows you to change things are the second two variables
+                                                           //the integer chooses the consonant, and the boolean chooses whether it is the specific consonant of the consonant type
+                CreateRule(first, ref second, secondCon, secondType);
+
+                //add a new rule
+                syllableOnsetRuleTwoFirst.Add(first);
+                syllableOnsetRuleTwoSecond.Add(second);
+
+                Console.WriteLine(""); //take a new line
+            }
+
+            void CreateNewCustomRule3Onset(int firstCon, bool firstType, int secondCon, bool secondType, int thirdCon, bool thirdType)
+            {
+                List<Consonant> first = new List<Consonant>();
+                List<Consonant> second = new List<Consonant>();
+                List<Consonant> third = new List<Consonant>();
+
+                StartRule(ref first, firstCon, firstType);
+                CreateRule(first, ref second, secondCon, secondType);
+                CreateRule(second, ref third, thirdCon, thirdType);
+
+                //add a new rule
+                syllableOnsetRuleThreeFirst.Add(first);
+                syllableOnsetRuleThreeSecond.Add(second);
+                syllableOnsetRuleThreeThird.Add(third);
+
+                Console.WriteLine(""); //take a new line
+            }
+
+            void CreateNewCustomRule4Onset(int firstCon, bool firstType, int secondCon, bool secondType, int thirdCon, bool thirdType, int fourthCon, bool fourthType)
+            {
+                List<Consonant> first = new List<Consonant>();
+                List<Consonant> second = new List<Consonant>();
+                List<Consonant> third = new List<Consonant>();
+                List<Consonant> fourth = new List<Consonant>();
+
+                StartRule(ref first, firstCon, firstType);
+                CreateRule(first, ref second, secondCon, secondType);
+                CreateRule(second, ref third, thirdCon, thirdType);
+                CreateRule(third, ref fourth, fourthCon, fourthType);
+
+                //add a new rule
+                syllableOnsetRuleFourFirst.Add(first);
+                syllableOnsetRuleFourSecond.Add(second);
+                syllableOnsetRuleFourThird.Add(third);
+                syllableOnsetRuleFourFourth.Add(fourth);
+
+                Console.WriteLine(""); //take a new line
+            }
+            
+            void StartRule (ref List<Consonant> first, int optionalConsonant = -1, bool ofType = false) 
+            {
+                if(optionalConsonant <= -1)
+                {//type(s) or sound + type(s) or sound
+                    int typeNo = random.Next(1, 6); //choose a consonant type at random
+
+                    if (random.Next(0, 2) == 0) //get the first part of the rule
+                    {
+                        consonantInventory = consonantInventory.OrderBy(x => random.Next()).ToList(); //shuffle consonant inventory
+                        first.Add(consonantInventory[0]); //add a random consonant
+
+                        Console.Write("The single consonant " + first[0].symbol + " begins/end the syllable ");
+                    }
+                    else
+                    {
+                        List<Consonant> consonantsOfType = consonantInventory.FindAll(element => (int)element.type == typeNo);
+
+                        if (consonantsOfType.Count() == 0)
+                        {
+                            Console.WriteLine("Recurring Start Rule");
+                            StartRule(ref first);
+                        }
+
+                        foreach (Consonant con in consonantsOfType)
+                        {
+                            first.Add(con);
+                        }
+
+                        Console.Write("A consonant of type " + first[0].type + " begins/end the syllable ");
+                    }
+                }          
                 else
                 {
-                    List<Consonant> consonantsOfType = consonantInventory.FindAll(element => (int)element.type == typeNo);
-
-                    if(consonantsOfType.Count() == 0)
+                    if (!ofType)
                     {
-                        Console.WriteLine("Recurring Start Rule");
-                        StartRule(ref first);
+                        first.Add(consonantInventory[optionalConsonant]); //add chosen consonant
+                        Console.Write("The single consonant " + first[0].symbol + " begins/end the syllable ");
                     }
-
-                    foreach (Consonant con in consonantsOfType)
+                    else //or add consonants of the same type as the chosen consonant
                     {
-                        first.Add(con);
-                    }
+                        List<Consonant> consonantsOfType = consonantInventory.FindAll(element => element.type == consonantInventory[optionalConsonant].type);
 
-                    Console.Write("A consonant of type " + first[0].type + " begins/end the syllable ");
+                        foreach (Consonant con in consonantsOfType)
+                        {
+                            first.Add(con);
+                        }
+
+                        Console.Write("A consonant of type " + first[0].type + " begins/end the syllable ");
+                    }
                 }
             }
 
-            void CreateRule(List<Consonant> first, ref List<Consonant> second)
+            void CreateRule(List<Consonant> first, ref List<Consonant> second, int optionalConsonant = -1, bool ofType = false)
             {
                 Console.Write(" which is follow by the ");
 
-                //SSP or non SSP
-                bool SSP = true;
-                if (random.Next(0, 10) == 0)
+                if(optionalConsonant <=  -1)
                 {
-                    SSP = false;
-                }                
 
-                List<Consonant> consonantsOfTypes = new List<Consonant>();
-                if (SSP)
-                {
-                    int conType = (int)first[0].type;
-                    consonantsOfTypes = consonantInventory.FindAll(element => (int)element.type <= conType);
-                }
-                else
-                {
-                    consonantsOfTypes = consonantInventory;
-                }
-
-                if (random.Next(0, 2) == 0) //get the second part of the rule
-                {
-                    consonantsOfTypes = consonantsOfTypes.OrderBy(x => random.Next()).ToList(); //shuffle
-                    second.Add(consonantsOfTypes[0]); //add a random consonant
-
-                    if (!SSP)
+                    //SSP or non SSP
+                    bool SSP = true;
+                    if (random.Next(0, 10) == 0)
                     {
-                        Console.Write("not necessarily SSP ");
+                        SSP = false;
                     }
 
-                    Console.Write("consonant " + second[0].symbol);
-                }
-                else
-                {
-                    int typeNo = (int)first[0].type;
+                    List<Consonant> consonantsOfTypes = new List<Consonant>();
                     if (SSP)
                     {
-                        typeNo = random.Next(1, typeNo + 1);
+                        int conType = (int)first[0].type;
+                        consonantsOfTypes = consonantInventory.FindAll(element => (int)element.type <= conType);
                     }
-
-                    List<Consonant> consonantsOfType = consonantsOfTypes.FindAll(element => (int)element.type == typeNo);
-                    
-                    if (consonantsOfType.Count() == 0)
+                    else
                     {
-                        Console.WriteLine();
-                        Console.WriteLine("Recurring Create Rule");
-                        CreateRule(first, ref second);
+                        consonantsOfTypes = consonantInventory;
                     }
 
-                    foreach (Consonant con in consonantsOfType)
+                    if (random.Next(0, 2) == 0) //get the second part of the rule
                     {
-                        second.Add(con);
-                    }
+                        consonantsOfTypes = consonantsOfTypes.OrderBy(x => random.Next()).ToList(); //shuffle
+                        second.Add(consonantsOfTypes[0]); //add a random consonant
 
-                    if (!SSP)
+                        if (!SSP)
+                        {
+                            Console.Write("not necessarily SSP ");
+                        }
+
+                        Console.Write("consonant " + second[0].symbol);
+                    }
+                    else
                     {
-                        Console.Write("not necessarily SSP ");
-                    }
+                        int typeNo = (int)first[0].type;
+                        if (SSP)
+                        {
+                            typeNo = random.Next(1, typeNo + 1);
+                        }
 
-                    Console.Write("consonant of type " + second[0].type);
+                        List<Consonant> consonantsOfType = consonantsOfTypes.FindAll(element => (int)element.type == typeNo);
+
+                        if (consonantsOfType.Count() == 0)
+                        {
+                            Console.WriteLine();
+                            Console.WriteLine("Recurring Create Rule");
+                            CreateRule(first, ref second);
+                        }
+
+                        foreach (Consonant con in consonantsOfType)
+                        {
+                            second.Add(con);
+                        }
+
+                        if (!SSP)
+                        {
+                            Console.Write("not necessarily SSP ");
+                        }
+
+                        Console.Write("consonant of type " + second[0].type);
+                    }
+                }
+                else
+                {
+                    if (!ofType)
+                    {
+                        second.Add(consonantInventory[optionalConsonant]); //add chosen consonant
+                        Console.Write("consonant of type " + second[0].type);
+                    }
+                    else //or add consonants of the same type as the chosen consonant
+                    {
+                        List<Consonant> consonantsOfType = consonantInventory.FindAll(element => element.type == consonantInventory[optionalConsonant].type);
+
+                        foreach (Consonant con in consonantsOfType)
+                        {
+                            second.Add(con);
+                        }
+
+                        Console.Write("consonant of type " + second[0].type);
+                    }
                 }
             }
         }
@@ -1089,307 +1513,346 @@ namespace conlang_gen
 
         //morphology
         static void CreateVerbRules()
-        {
-            //tense = position in time
-            int rand = random.Next(0, 3);
-            switch(rand)
-            {
-                case 0: //past + not past
-                    verbRules.past = true;
-                    verbRules.notPast = true;
-                    break;
-                case 1: //future + not future
-                    verbRules.future = true;
-                    verbRules.notFuture = true;
-                    break;
-                case 2: //past + present + future
-                    verbRules.past = true;
-                    verbRules.present = true;
-                    verbRules.future = true;
-                    break;
-            }
+        {           
 
-            //aspect = extension of action in time
-            verbRules.continuous = SetRuleRandom(); //continuous/progressive (action which is ongoing)
-            verbRules.perfective = SetRuleRandom(); //perfective (action seen as a completed whole)
-
-            //mood = reality of action
-            //indicative = a factual statement (He works at that shop, He used to work at that shop, He will work at that shop)
-            verbRules.conditional = SetRuleRandom(); //conditional (he would go)
-            verbRules.obligative = SetRuleRandom(); //he should go
-
-            //evidentiality = evidence of action
-            if(SetRuleRandom())
-            {
-                verbRules.directKnowledge = true;
-                verbRules.inferential = SetRuleRandom(); //speaker experienced the circumstance
-                verbRules.hearsay = SetRuleRandom();
-            }
-
-            //create lexical info
-            //tense
-            //how is tense indicated?
             bool affix = false;
             bool aux = false;
 
-            CreateTenseInfo();
-
-            //aspect
-            if(verbRules.continuous)
+            if (setVerbRules) //CUSTOM
             {
-                bool present = true;
-                bool past = SetRuleRandom();
-                bool future = SetRuleRandom();
+                //for each true statement, add a CreateAnAffixOrAux for that grammatical meaning
+                //tense rules. NOTE: for the program to work correctly the user should pick either future + notFuture, past + notPast or past + present + future
+                verbRules.notFuture = false;
+                verbRules.future = false;
+                verbRules.notPast = true;
+                CreateAnAffixOrAux(true, false, GrammaticalMeaning.notPast);
+                verbRules.past = true;
+                CreateAnAffixOrAux(true, false, GrammaticalMeaning.past);
+                verbRules.present = false;
+                
+                //aspect = extension of action in time
+                verbRules.continuous = true; //continuous/progressive (action which is ongoing)
+                CreateAnAffixOrAux(true, false, GrammaticalMeaning.continuous, GrammaticalMeaning.notPast); 
+                CreateAnAffixOrAux(true, false, GrammaticalMeaning.continuous, GrammaticalMeaning.past);
+                verbRules.perfective = false; //perfective (action seen as a completed whole)
 
-                bool notPast = true;
-                bool notFuture = true;
+                //mood = reality of action
+                //indicative = a factual statement (He works at that shop, He used to work at that shop, He will work at that shop)
+                verbRules.conditional = true; //conditional (he would go)
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.conditional);
+                verbRules.obligative = true; //he should go
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.obligative);
 
-                if (present && verbRules.present)
-                {
-                    if (affix)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.present);
-                        meaning.Add(GrammaticalMeaning.continuous);
 
-                        CreateAuxillary(meaning);
-                    }
-                    else if (aux)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.present);
-                        meaning.Add(GrammaticalMeaning.continuous);
-
-                        CreateAffix(meaning);
-                    }
-                }
-
-                if (notPast && verbRules.notPast)
-                {
-                    if (affix)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.present);
-                        meaning.Add(GrammaticalMeaning.continuous);
-
-                        CreateAuxillary(meaning);
-                    }
-                    else if (aux)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.present);
-                        meaning.Add(GrammaticalMeaning.continuous);
-
-                        CreateAffix(meaning);
-                    }
-                }
-
-                if (notFuture && verbRules.notFuture)
-                {
-                    if (affix)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.present);
-                        meaning.Add(GrammaticalMeaning.continuous);
-
-                        CreateAuxillary(meaning);
-                    }
-                    else if (aux)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.present);
-                        meaning.Add(GrammaticalMeaning.continuous);
-
-                        CreateAffix(meaning);
-                    }
-                }
-
-                if (past)
-                {
-                    if (affix)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.past);
-                        meaning.Add(GrammaticalMeaning.continuous);
-
-                        CreateAuxillary(meaning);
-                    }
-                    else if (aux)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.past);
-                        meaning.Add(GrammaticalMeaning.continuous);
-
-                        CreateAffix(meaning);
-                    }
-                }
-
-                if (future)
-                {
-                    if (affix)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.future);
-                        meaning.Add(GrammaticalMeaning.continuous);
-
-                        CreateAuxillary(meaning);
-                    }
-                    else if (aux)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.future);
-                        meaning.Add(GrammaticalMeaning.continuous);
-
-                        CreateAffix(meaning);
-                    }
-                }
+                //evidentiality = evidence of action   
+                //if (SetRuleRandom())
+                //{
+                //    verbRules.directKnowledge = true;
+                //    verbRules.inferential = SetRuleRandom(); //speaker experienced the circumstance
+                //    verbRules.hearsay = SetRuleRandom();
+                //}
             }
-
-            if (verbRules.perfective)
+            else
             {
-                bool present = SetRuleRandom();
-                bool past = true;
-                bool future = SetRuleRandom();
-
-                bool notPast = SetRuleRandom();
-                bool notFuture = true;
-
-                if (present && verbRules.present)
+                //tense = position in time
+                int rand = random.Next(0, 3);
+                switch (rand)
                 {
-                    if (affix)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.present);
-                        meaning.Add(GrammaticalMeaning.perfective);
+                    case 0: //past + not past
+                        verbRules.past = true;
+                        verbRules.notPast = true;
+                        break;
+                    case 1: //future + not future
+                        verbRules.future = true;
+                        verbRules.notFuture = true;
+                        break;
+                    case 2: //past + present + future
+                        verbRules.past = true;
+                        verbRules.present = true;
+                        verbRules.future = true;
+                        break;
+                }
 
-                        CreateAuxillary(meaning);
+                //aspect = extension of action in time
+                verbRules.continuous = SetRuleRandom(); //continuous/progressive (action which is ongoing)
+                verbRules.perfective = SetRuleRandom(); //perfective (action seen as a completed whole)
+
+                //mood = reality of action
+                //indicative = a factual statement (He works at that shop, He used to work at that shop, He will work at that shop)
+                verbRules.conditional = SetRuleRandom(); //conditional (he would go)
+                verbRules.obligative = SetRuleRandom(); //he should go
+
+                //evidentiality = evidence of action
+                if (SetRuleRandom())
+                {
+                    verbRules.directKnowledge = true;
+                    verbRules.inferential = SetRuleRandom(); //speaker experienced the circumstance
+                    verbRules.hearsay = SetRuleRandom();
+                }
+
+                //create lexical info
+                //tense
+                //how is tense indicated?
+
+                CreateTenseInfo();
+
+                //aspect
+                if (verbRules.continuous)
+                {
+                    bool present = true;
+                    bool past = SetRuleRandom();
+                    bool future = SetRuleRandom();
+
+                    bool notPast = true;
+                    bool notFuture = true;
+
+                    if (present && verbRules.present)
+                    {
+                        if (affix)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.present);
+                            meaning.Add(GrammaticalMeaning.continuous);
+
+                            CreateAuxillary(meaning);
+                        }
+                        else if (aux)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.present);
+                            meaning.Add(GrammaticalMeaning.continuous);
+
+                            CreateAffix(meaning);
+                        }
                     }
-                    else if (aux)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.present);
-                        meaning.Add(GrammaticalMeaning.perfective);
 
-                        CreateAffix(meaning);
+                    if (notPast && verbRules.notPast)
+                    {
+                        if (affix)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.present);
+                            meaning.Add(GrammaticalMeaning.continuous);
+
+                            CreateAuxillary(meaning);
+                        }
+                        else if (aux)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.present);
+                            meaning.Add(GrammaticalMeaning.continuous);
+
+                            CreateAffix(meaning);
+                        }
+                    }
+
+                    if (notFuture && verbRules.notFuture)
+                    {
+                        if (affix)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.present);
+                            meaning.Add(GrammaticalMeaning.continuous);
+
+                            CreateAuxillary(meaning);
+                        }
+                        else if (aux)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.present);
+                            meaning.Add(GrammaticalMeaning.continuous);
+
+                            CreateAffix(meaning);
+                        }
+                    }
+
+                    if (past)
+                    {
+                        if (affix)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.past);
+                            meaning.Add(GrammaticalMeaning.continuous);
+
+                            CreateAuxillary(meaning);
+                        }
+                        else if (aux)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.past);
+                            meaning.Add(GrammaticalMeaning.continuous);
+
+                            CreateAffix(meaning);
+                        }
+                    }
+
+                    if (future)
+                    {
+                        if (affix)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.future);
+                            meaning.Add(GrammaticalMeaning.continuous);
+
+                            CreateAuxillary(meaning);
+                        }
+                        else if (aux)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.future);
+                            meaning.Add(GrammaticalMeaning.continuous);
+
+                            CreateAffix(meaning);
+                        }
                     }
                 }
 
-                if (notPast && verbRules.notPast)
+                if (verbRules.perfective)
                 {
-                    if (affix)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.present);
-                        meaning.Add(GrammaticalMeaning.perfective);
+                    bool present = SetRuleRandom();
+                    bool past = true;
+                    bool future = SetRuleRandom();
 
-                        CreateAuxillary(meaning);
+                    bool notPast = SetRuleRandom();
+                    bool notFuture = true;
+
+                    if (present && verbRules.present)
+                    {
+                        if (affix)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.present);
+                            meaning.Add(GrammaticalMeaning.perfective);
+
+                            CreateAuxillary(meaning);
+                        }
+                        else if (aux)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.present);
+                            meaning.Add(GrammaticalMeaning.perfective);
+
+                            CreateAffix(meaning);
+                        }
                     }
-                    else if (aux)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.present);
-                        meaning.Add(GrammaticalMeaning.perfective);
 
-                        CreateAffix(meaning);
+                    if (notPast && verbRules.notPast)
+                    {
+                        if (affix)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.present);
+                            meaning.Add(GrammaticalMeaning.perfective);
+
+                            CreateAuxillary(meaning);
+                        }
+                        else if (aux)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.present);
+                            meaning.Add(GrammaticalMeaning.perfective);
+
+                            CreateAffix(meaning);
+                        }
+                    }
+
+                    if (notFuture && verbRules.notFuture)
+                    {
+                        if (affix)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.present);
+                            meaning.Add(GrammaticalMeaning.perfective);
+
+                            CreateAuxillary(meaning);
+                        }
+                        else if (aux)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.present);
+                            meaning.Add(GrammaticalMeaning.perfective);
+
+                            CreateAffix(meaning);
+                        }
+                    }
+
+                    if (past)
+                    {
+                        if (affix)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.past);
+                            meaning.Add(GrammaticalMeaning.perfective);
+
+                            CreateAuxillary(meaning);
+                        }
+                        else if (aux)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.past);
+                            meaning.Add(GrammaticalMeaning.perfective);
+
+                            CreateAffix(meaning);
+                        }
+                    }
+
+                    if (future)
+                    {
+                        if (affix)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.future);
+                            meaning.Add(GrammaticalMeaning.perfective);
+
+                            CreateAuxillary(meaning);
+                        }
+                        else if (aux)
+                        {
+                            List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                            meaning.Add(GrammaticalMeaning.future);
+                            meaning.Add(GrammaticalMeaning.perfective);
+
+                            CreateAffix(meaning);
+                        }
                     }
                 }
 
-                if (notFuture && verbRules.notFuture)
+                //modality
+                if (verbRules.conditional || verbRules.obligative)
                 {
-                    if (affix)
+                    OneOrOther(ref affix, ref aux);
+
+                    if (verbRules.conditional)
                     {
                         List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.present);
-                        meaning.Add(GrammaticalMeaning.perfective);
+                        meaning.Add(GrammaticalMeaning.conditional);
 
-                        CreateAuxillary(meaning);
+                        if (affix)
+                        {
+                            CreateAffix(meaning);
+                        }
+                        else if (aux)
+                        {
+                            CreateAuxillary(meaning);
+                        }
                     }
-                    else if (aux)
+
+                    if (verbRules.obligative)
                     {
                         List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.present);
-                        meaning.Add(GrammaticalMeaning.perfective);
+                        meaning.Add(GrammaticalMeaning.obligative);
 
-                        CreateAffix(meaning);
+                        if (affix)
+                        {
+                            CreateAffix(meaning);
+                        }
+                        else if (aux)
+                        {
+                            CreateAuxillary(meaning);
+                        }
                     }
                 }
-
-                if (past)
-                {
-                    if (affix)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.past);
-                        meaning.Add(GrammaticalMeaning.perfective);
-
-                        CreateAuxillary(meaning);
-                    }
-                    else if (aux)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.past);
-                        meaning.Add(GrammaticalMeaning.perfective);
-
-                        CreateAffix(meaning);
-                    }
-                }
-
-                if (future)
-                {
-                    if (affix)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.future);
-                        meaning.Add(GrammaticalMeaning.perfective);
-
-                        CreateAuxillary(meaning);
-                    }
-                    else if (aux)
-                    {
-                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                        meaning.Add(GrammaticalMeaning.future);
-                        meaning.Add(GrammaticalMeaning.perfective);
-
-                        CreateAffix(meaning);
-                    }
-                }
-            }
-
-            //modality
-            if(verbRules.conditional || verbRules.obligative)
-            {
-                OneOrOther(ref affix, ref aux);
-
-                if (verbRules.conditional)
-                {
-                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                    meaning.Add(GrammaticalMeaning.conditional);
-
-                    if (affix)
-                    {
-                        CreateAffix(meaning);
-                    }
-                    else if (aux)
-                    {
-                        CreateAuxillary(meaning);
-                    }
-                }
-
-                if (verbRules.obligative)
-                {
-                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                    meaning.Add(GrammaticalMeaning.obligative);
-
-                    if (affix)
-                    {
-                        CreateAffix(meaning);
-                    }
-                    else if (aux)
-                    {
-                        CreateAuxillary(meaning);
-                    }
-                }
-            }
+            }            
 
             //evidentiality cut for time
             void CreateTenseInfo()
@@ -1543,6 +2006,33 @@ namespace conlang_gen
 
             Console.WriteLine();
 
+            void CreateAnAffixOrAux(bool affix, bool prefix, GrammaticalMeaning meaning1, GrammaticalMeaning meaning2 = GrammaticalMeaning.TEMP)
+            {
+                List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                meaning.Add(meaning1);
+
+                if(meaning2 != GrammaticalMeaning.TEMP)
+                {
+                    meaning.Add(meaning2);
+                }
+
+                if (affix)
+                {
+                    if(prefix)
+                    {
+                        CreateAffix(meaning, "", AffixType.prefix);
+                    }
+                    else
+                    {
+                        CreateAffix(meaning, "", AffixType.suffix);
+                    }
+                }
+                else
+                {
+                    CreateAuxillary(meaning);
+                }
+            }
+
             bool SetRuleRandom()
             {
                 if (random.Next(0, 2) == 0)
@@ -1572,168 +2062,208 @@ namespace conlang_gen
 
         static void CreateNounRules()
         {
-            //definiteness
-            nounRules.definite = setRuleRandom();
-            nounRules.indefinite = setRuleRandom();
-
-            nounRules.definite = true;
-            nounRules.indefinite = true;
-
-            //pluralisation
-            //nounRules.dual = setRuleRandom(10);
-
-            //noun class
-            if (setRuleRandom())
+            if (setNounRules) //CUSTOM
             {
-                int rand = random.Next(0, 2);
-                switch (rand)
+                //for each true statement, add a CreateAnAffixOrAux for that grammatical meaning
+                //definiteness
+                nounRules.definite = true;
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.definite);
+                nounRules.indefinite = true;
+                CreateAnAffixOrAux(false, false, GrammaticalMeaning.indefinite); 
+                
+                //noun classes
+                nounRules.feminine = false;
+                //CreateAnAffixOrAux(false, false, GrammaticalMeaning.feminine);
+                nounRules.masculine = false;
+                //CreateAnAffixOrAux(false, false, GrammaticalMeaning.masculine);
+                nounRules.neuter = false;
+                //CreateAnAffixOrAux(false, false, GrammaticalMeaning.neuter);
+            }
+            else
+            {
+                //definiteness
+                nounRules.definite = setRuleRandom();
+                nounRules.indefinite = setRuleRandom();
+
+                //pluralisation
+                //nounRules.dual = setRuleRandom(10);
+
+                //noun class
+                if (setRuleRandom())
                 {
-                    case 0: //fem + masc
-                        nounRules.feminine = true;
-                        nounRules.masculine = true;
-                        break;
-                    case 1: //fem + masc + neuter
-                        nounRules.feminine = true;
-                        nounRules.masculine = true;
-                        nounRules.neuter = true;
-                        break;
+                    int rand = random.Next(0, 2);
+                    switch (rand)
+                    {
+                        case 0: //fem + masc
+                            nounRules.feminine = true;
+                            nounRules.masculine = true;
+                            break;
+                        case 1: //fem + masc + neuter
+                            nounRules.feminine = true;
+                            nounRules.masculine = true;
+                            nounRules.neuter = true;
+                            break;
+                    }
+                }
+
+                if (nounRules.definite || nounRules.indefinite)
+                {
+                    bool affix = false;
+                    bool aux = false;
+
+                    OneOrOther(ref affix, ref aux);
+
+                    if (nounRules.definite)
+                    {
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                        meaning.Add(GrammaticalMeaning.definite);
+
+                        if (affix)
+                        {
+                            CreateAffix(meaning);
+                        }
+                        else if (aux)
+                        {
+                            CreateAuxillary(meaning);
+                        }
+                    }
+
+                    if (nounRules.indefinite)
+                    {
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                        meaning.Add(GrammaticalMeaning.indefinite);
+
+                        if (affix)
+                        {
+                            CreateAffix(meaning);
+                        }
+                        else if (aux)
+                        {
+                            CreateAuxillary(meaning);
+                        }
+                    }
+                }
+
+                if (nounRules.plural) //this should always be true
+                {
+                    bool affix = false;
+                    bool aux = false;
+
+                    OneOrOther(ref affix, ref aux);
+
+                    if (nounRules.plural)
+                    {
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                        meaning.Add(GrammaticalMeaning.plural);
+
+                        if (affix)
+                        {
+                            CreateAffix(meaning);
+                        }
+                        else if (aux)
+                        {
+                            CreateAuxillary(meaning);
+                        }
+                    }
+                }
+
+                //noun class
+                if (nounRules.feminine || nounRules.masculine || nounRules.neuter)
+                {
+                    bool affix = false;
+                    bool aux = false;
+
+                    OneOrOther(ref affix, ref aux);
+
+                    if (nounRules.feminine)
+                    {
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                        meaning.Add(GrammaticalMeaning.feminine);
+
+                        if (affix)
+                        {
+                            CreateAffix(meaning);
+                        }
+                        else if (aux)
+                        {
+                            CreateAuxillary(meaning);
+                        }
+                    }
+
+                    if (nounRules.masculine)
+                    {
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                        meaning.Add(GrammaticalMeaning.masculine);
+
+                        if (affix)
+                        {
+                            CreateAffix(meaning);
+                        }
+                        else if (aux)
+                        {
+                            CreateAuxillary(meaning);
+                        }
+                    }
+
+                    if (nounRules.neuter)
+                    {
+                        List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                        meaning.Add(GrammaticalMeaning.neuter);
+
+                        if (affix)
+                        {
+                            CreateAffix(meaning);
+                        }
+                        else if (aux)
+                        {
+                            CreateAuxillary(meaning);
+                        }
+                    }
+                }
+
+                if (nounRules.possessive)
+                {
+                    bool affix = false;
+                    bool aux = false;
+
+                    OneOrOther(ref affix, ref aux);
+
+                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
+                    meaning.Add(GrammaticalMeaning.possessive);
+
+                    if (affix)
+                    {
+                        CreateAffix(meaning);
+                    }
+                    else if (aux)
+                    {
+                        CreateAuxillary(meaning);
+                    }
                 }
             }
 
-            if (nounRules.definite || nounRules.indefinite)
+            void CreateAnAffixOrAux(bool affix, bool prefix, GrammaticalMeaning meaning1)
             {
-                bool affix = false;
-                bool aux = false;
-
-                OneOrOther(ref affix, ref aux);
-
-                if(nounRules.definite)
-                {
-                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                    meaning.Add(GrammaticalMeaning.definite);
-
-                    if (affix)
-                    {
-                        CreateAffix(meaning);
-                    }
-                    else if (aux)
-                    {
-                        CreateAuxillary(meaning);
-                    }
-                }
-
-                if (nounRules.indefinite)
-                {
-                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                    meaning.Add(GrammaticalMeaning.indefinite);
-
-                    if (affix)
-                    {
-                        CreateAffix(meaning);
-                    }
-                    else if (aux)
-                    {
-                        CreateAuxillary(meaning);
-                    }
-                }
-            }
-
-            if(nounRules.plural) //this should always be true
-            {
-                bool affix = false;
-                bool aux = false;
-
-                OneOrOther(ref affix, ref aux);
-
-                if (nounRules.plural)
-                {
-                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                    meaning.Add(GrammaticalMeaning.plural);
-
-                    if (affix)
-                    {
-                        CreateAffix(meaning);
-                    }
-                    else if (aux)
-                    {
-                        CreateAuxillary(meaning);
-                    }
-                }
-            }
-
-            //noun class
-            if(nounRules.feminine || nounRules.masculine || nounRules.neuter)
-            {
-                bool affix = false;
-                bool aux = false;
-
-                OneOrOther(ref affix, ref aux);
-
-                if (nounRules.feminine)
-                {
-                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                    meaning.Add(GrammaticalMeaning.feminine);
-
-                    if (affix)
-                    {
-                        CreateAffix(meaning);
-                    }
-                    else if (aux)
-                    {
-                        CreateAuxillary(meaning);
-                    }
-                }
-
-                if (nounRules.masculine)
-                {
-                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                    meaning.Add(GrammaticalMeaning.masculine);
-
-                    if (affix)
-                    {
-                        CreateAffix(meaning);
-                    }
-                    else if (aux)
-                    {
-                        CreateAuxillary(meaning);
-                    }
-                }
-
-                if (nounRules.neuter)
-                {
-                    List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                    meaning.Add(GrammaticalMeaning.neuter);
-
-                    if (affix)
-                    {
-                        CreateAffix(meaning);
-                    }
-                    else if (aux)
-                    {
-                        CreateAuxillary(meaning);
-                    }
-                }
-            }
-
-            if(nounRules.possessive)
-            {
-                bool affix = false;
-                bool aux = false;
-
-                OneOrOther(ref affix, ref aux);
-
                 List<GrammaticalMeaning> meaning = new List<GrammaticalMeaning>();
-                meaning.Add(GrammaticalMeaning.possessive);
+                meaning.Add(meaning1);
 
                 if (affix)
                 {
-                    CreateAffix(meaning);
+                    if (prefix)
+                    {
+                        CreateAffix(meaning, "", AffixType.prefix);
+                    }
+                    else
+                    {
+                        CreateAffix(meaning, "", AffixType.suffix);
+                    }
                 }
-                else if (aux)
+                else
                 {
                     CreateAuxillary(meaning);
                 }
             }
+
 
             bool setRuleRandom(int max = 2)
             {
@@ -1806,10 +2336,7 @@ namespace conlang_gen
                 }
             }
 
-            newAffix.symbol = symbol;
             newAffix.grammaticalMeanings = grammaticalMeanings;
-
-            affixes.Add(newAffix);
 
             string meanings = "";
             foreach(var meaning in grammaticalMeanings)
@@ -1817,7 +2344,19 @@ namespace conlang_gen
                 meanings += meaning;
             }
 
-            Console.WriteLine("A new affix of type " + type.ToString() + " with the meaning " + meanings + " and the symbol " + symbol + " has been created.");
+            newAffix.englishSymbol = type.ToString() + ":" + meanings;
+
+            if(debugEnglishLexicon)
+            {
+                newAffix.symbol = "(" + newAffix.englishSymbol + ")";
+            }
+            else
+            {
+                newAffix.symbol = symbol;
+            }
+
+            affixes.Add(newAffix);
+            Console.WriteLine("A new affix of type " + type.ToString() + " with the meaning " + meanings + " and the symbol " + newAffix.symbol + " has been created.");
         }
 
         static void CreateAuxillary(List<GrammaticalMeaning> grammaticalMeanings, string symbol = "")
@@ -1836,10 +2375,7 @@ namespace conlang_gen
                 symbol = CreateSyllable();
             }
 
-            newAuxillary.symbol = symbol;
             newAuxillary.grammaticalMeanings = grammaticalMeanings;
-
-            auxillaries.Add(newAuxillary); 
             
             string meanings = "";
             foreach (var meaning in grammaticalMeanings)
@@ -1847,7 +2383,19 @@ namespace conlang_gen
                 meanings += meaning.ToString();
             }
 
-            Console.WriteLine("A new auxillary with the meaning " + meanings + " and the symbol " + symbol + " has been created.");
+            newAuxillary.englishSymbol = "aux:" + meanings;
+
+            if (debugEnglishLexicon)
+            {
+                newAuxillary.symbol = "(" + newAuxillary.englishSymbol + ")";
+            }
+            else
+            {
+                newAuxillary.symbol = symbol;
+            }
+            auxillaries.Add(newAuxillary);
+
+            Console.WriteLine("A new auxillary with the meaning " + meanings + " and the symbol " + newAuxillary.symbol + " has been created.");
         }
         static string RecurAndValidate()
         {
@@ -2289,6 +2837,11 @@ namespace conlang_gen
             word.type = type;
             word.symbol = wordSymbol;
 
+            if(debugEnglishLexicon)
+            {
+                word.symbol = "(" + meaning + ")";
+            }
+
             switch (type)
             {
                 case WordType.noun:
@@ -2317,7 +2870,7 @@ namespace conlang_gen
                     break;
             }
 
-            Console.WriteLine("The word meaning " + meaning + " of type " + type.ToString() + " = " + wordSymbol);
+            Console.WriteLine("The word meaning " + meaning + " of type " + type.ToString() + " = " + word.symbol);
             Console.WriteLine();
 
             void CreateWordSymbol()
@@ -2414,8 +2967,19 @@ namespace conlang_gen
         {
             Console.WriteLine();
 
-            OneOrOther(ref verbPhraseRules.auxPlacementPre, ref verbPhraseRules.auxPlacementPost);
-            OneOrOther(ref verbPhraseRules.adverbPlacementPre, ref verbPhraseRules.adverbPlacementPost);
+            if(setWordOrder) //CUSTOM
+            {
+                verbPhraseRules.auxPlacementPre = true;
+                verbPhraseRules.auxPlacementPost = false;
+
+                verbPhraseRules.adverbPlacementPre = true;
+                verbPhraseRules.adverbPlacementPost = false;
+            }
+            else
+            {
+                OneOrOther(ref verbPhraseRules.auxPlacementPre, ref verbPhraseRules.auxPlacementPost);
+                OneOrOther(ref verbPhraseRules.adverbPlacementPre, ref verbPhraseRules.adverbPlacementPost);
+            }
 
             if (verbPhraseRules.auxPlacementPre)
             {
@@ -2452,13 +3016,27 @@ namespace conlang_gen
 
         static void CreateNounPhraseRules()
         {
-            Console.WriteLine();
+            Console.WriteLine();            
+            
+            if (setWordOrder) //CUSTOM
+            {
+                nounPhraseRules.auxPlacementPre = true;
+                nounPhraseRules.auxPlacementPost = false;
 
-            OneOrOther(ref nounPhraseRules.auxPlacementPre, ref nounPhraseRules.auxPlacementPost);
-            OneOrOther(ref nounPhraseRules.adjectivePlacementPre, ref nounPhraseRules.adjectivePlacementPost);
-            OneOrOther(ref nounPhraseRules.positionalPre, ref nounPhraseRules.positionalPost);
+                nounPhraseRules.adjectivePlacementPre = true;
+                nounPhraseRules.adjectivePlacementPost = false;
 
-            if(nounPhraseRules.auxPlacementPre)
+                nounPhraseRules.positionalPre = true;
+                nounPhraseRules.positionalPost = false;
+            }
+            else
+            {
+                OneOrOther(ref nounPhraseRules.auxPlacementPre, ref nounPhraseRules.auxPlacementPost);
+                OneOrOther(ref nounPhraseRules.adjectivePlacementPre, ref nounPhraseRules.adjectivePlacementPost);
+                OneOrOther(ref nounPhraseRules.positionalPre, ref nounPhraseRules.positionalPost);
+            }
+
+            if (nounPhraseRules.auxPlacementPre)
             {
                 Console.WriteLine("This language places auxillaries BEFORE the noun.");
             }
@@ -2710,11 +3288,11 @@ namespace conlang_gen
             nounPhrase.adjective = adjective.symbol;
             nounPhrase.positional = positional.symbol;
 
+            Affix possession = new Affix();
             Affix caseAffix = new Affix();
             Affix definite = new Affix();
             Affix plural = new Affix();
             Affix genderAffix = new Affix();
-            Affix possession = new Affix();
 
             string nounPhraseOnset = "";
             string nounPhraseCoda = "";
@@ -2736,6 +3314,12 @@ namespace conlang_gen
             else if (nounPhrase.positional != null)
             {
                 nounPhraseCoda = " " + nounPhrase.positional + nounPhraseCoda;
+            }
+
+            if (nounRules.possessive)
+            {
+                PlaceAux(GrammaticalMeaning.possessive, ref possession);
+                PlaceAffix(possession);
             }
 
             if (grammaticalCase == Case.nominative && nounRules.nominative)
@@ -2888,7 +3472,7 @@ namespace conlang_gen
                 {
                     if(tense == Tense.past)
                     {
-                        PlaceAux(GrammaticalMeaning.past, ref tenseAffix);
+                        PlaceAuxTense(GrammaticalMeaning.past, ref tenseAffix);
                         PlaceAffix(tenseAffix);
 
                         PlaceAuxAspect(GrammaticalMeaning.past, ref aspectAffix);
@@ -2896,7 +3480,7 @@ namespace conlang_gen
 
                     if(tense == Tense.notFuture || tense == Tense.notPast || tense == Tense.present)
                     {
-                        PlaceAux(GrammaticalMeaning.present, ref tenseAffix);
+                        PlaceAuxTense(GrammaticalMeaning.present, ref tenseAffix);
                         PlaceAffix(tenseAffix);
 
                         PlaceAuxAspect(GrammaticalMeaning.present, ref aspectAffix);
@@ -2904,7 +3488,7 @@ namespace conlang_gen
 
                     if(tense == Tense.future)
                     {
-                        PlaceAux(GrammaticalMeaning.future, ref tenseAffix);
+                        PlaceAuxTense(GrammaticalMeaning.future, ref tenseAffix);
                         PlaceAffix(tenseAffix);
 
                         PlaceAuxAspect(GrammaticalMeaning.future, ref aspectAffix);
@@ -2915,14 +3499,14 @@ namespace conlang_gen
                 {
                     if (tense == Tense.past)
                     {
-                        PlaceAux(GrammaticalMeaning.past, ref tenseAffix);
+                        PlaceAuxTense(GrammaticalMeaning.past, ref tenseAffix);
                         PlaceAffix(tenseAffix);
 
                         PlaceAuxAspect(GrammaticalMeaning.past, ref aspectAffix);
                     }
                     else
                     {
-                        PlaceAux(GrammaticalMeaning.notPast, ref tenseAffix);
+                        PlaceAuxTense(GrammaticalMeaning.notPast, ref tenseAffix);
                         PlaceAffix(tenseAffix);
 
                         PlaceAuxAspect(GrammaticalMeaning.notPast, ref aspectAffix);
@@ -2933,18 +3517,17 @@ namespace conlang_gen
                 {
                     if (tense == Tense.future)
                     {
-                        PlaceAux(GrammaticalMeaning.future, ref tenseAffix);
+                        PlaceAuxTense(GrammaticalMeaning.future, ref tenseAffix);
                         PlaceAffix(tenseAffix);
 
                         PlaceAuxAspect(GrammaticalMeaning.future, ref aspectAffix);
                     }
                     else
                     {
-                        PlaceAux(GrammaticalMeaning.notFuture, ref tenseAffix);
+                        PlaceAuxTense(GrammaticalMeaning.notFuture, ref tenseAffix);
                         PlaceAffix(tenseAffix);
 
                         PlaceAuxAspect(GrammaticalMeaning.notFuture, ref aspectAffix);
-                        PlaceAffix(aspectAffix);
                     }
                 }
             }
@@ -2997,6 +3580,31 @@ namespace conlang_gen
                 affix = affixes.Find(x => x.grammaticalMeanings.Contains(gm) == true);
             }
 
+            void PlaceAuxTense(GrammaticalMeaning gm, ref Affix affix)
+            {
+                Auxillary aux = auxillaries.Find(x => x.grammaticalMeanings.Contains(gm) == true 
+                && x.grammaticalMeanings.Contains(GrammaticalMeaning.perfective) != true
+                && x.grammaticalMeanings.Contains(GrammaticalMeaning.continuous) != true);
+
+                if (aux.symbol != "" && aux.symbol != null)
+                {
+                    if (nounPhraseRules.auxPlacementPre)
+                    {
+                        verbPhraseOnset += aux.symbol + " ";
+                    }
+                    else
+                    {
+                        verbPhraseCoda = " " + aux.symbol + verbPhraseCoda;
+                    }
+                }
+                else
+                {
+                    affix = affixes.Find(x => x.grammaticalMeanings.Contains(gm) == true
+                    && x.grammaticalMeanings.Contains(GrammaticalMeaning.perfective) != true
+                    && x.grammaticalMeanings.Contains(GrammaticalMeaning.continuous) != true);
+                }
+            }
+
             void PlaceAuxAspect(GrammaticalMeaning gm, ref Affix affix)
             {
                 Auxillary aux = new Auxillary();
@@ -3006,7 +3614,7 @@ namespace conlang_gen
                     {
                         aux = auxillaries.Find(x => x.grammaticalMeanings.Contains(GrammaticalMeaning.perfective) == true && x.grammaticalMeanings.Contains(gm) == true);
                     }
-                    else if (verbRules.continuous)
+                    else if (aspect == Aspect.continuous && verbRules.continuous)
                     {
                         aux = auxillaries.Find(x => x.grammaticalMeanings.Contains(GrammaticalMeaning.continuous) == true && x.grammaticalMeanings.Contains(gm) == true);
                     }
@@ -3030,9 +3638,22 @@ namespace conlang_gen
                     {
                         affix = affixes.Find(x => x.grammaticalMeanings.Contains(GrammaticalMeaning.perfective) == true && x.grammaticalMeanings.Contains(gm) == true);
                     }
-                    else if (verbRules.continuous)
+                    else if (aspect == Aspect.continuous && verbRules.continuous)
                     {
                         affix = affixes.Find(x => x.grammaticalMeanings.Contains(GrammaticalMeaning.continuous) == true && x.grammaticalMeanings.Contains(gm) == true);
+                    }
+                }
+
+                if (affix.symbol != "")
+                {
+                    if (affix.type == AffixType.prefix)
+                    {
+                        verbPhraseNucleus = affix.symbol + verbPhraseNucleus;
+                    }
+
+                    if (affix.type == AffixType.suffix)
+                    {
+                        verbPhraseNucleus += affix.symbol;
                     }
                 }
             }
@@ -3060,7 +3681,7 @@ namespace conlang_gen
 
             Word conjunction = conjunctions.Find(x => x.meaning == conjunctionMeaning);
 
-            if (conjunction.meaning != conjunctionMeaning)
+            if (conjunction.meaning != conjunctionMeaning && conjunctionMeaning != "")
             {
                 CreateWord(conjunctionMeaning, WordType.conjunction, false);
                 conjunction = conjunctions.Find(x => x.meaning == conjunctionMeaning);
