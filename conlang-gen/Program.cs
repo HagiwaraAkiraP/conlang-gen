@@ -372,7 +372,7 @@ namespace conlang_gen
 
         static Random random1 = new Random();
         //static int seed = random1.Next();
-        static int seed = 11;
+        static int seed = 23;
         static Random random = new Random(seed);
 
         static bool debugEnglishLexicon = false;
@@ -381,7 +381,7 @@ namespace conlang_gen
         static bool setVerbRules = true;
         static bool setNounRules = true;
         static bool setSoundInventory = true;
-        static bool setSyllableConstruction = true;
+        static bool setSyllableConstruction = false;
         static bool setWordOrder = true;
 
         static void Main()
@@ -525,76 +525,76 @@ namespace conlang_gen
                 Console.WriteLine(globalConsonantInventory[0].symbol);//b
                 consonantInventory.Add(globalConsonantInventory[1]);
                 Console.WriteLine(globalConsonantInventory[1].symbol);//p
-                //consonantInventory.Add(globalConsonantInventory[2]);
-                //Console.WriteLine(globalConsonantInventory[2].symbol);//t
-                //consonantInventory.Add(globalConsonantInventory[3]);
-                //Console.WriteLine(globalConsonantInventory[3].symbol);//d
-                //consonantInventory.Add(globalConsonantInventory[4]);
-                //Console.WriteLine(globalConsonantInventory[4].symbol);//k
-                //consonantInventory.Add(globalConsonantInventory[5]);
-                //Console.WriteLine(globalConsonantInventory[5].symbol);//g
+                consonantInventory.Add(globalConsonantInventory[2]);
+                Console.WriteLine(globalConsonantInventory[2].symbol);//t
+                consonantInventory.Add(globalConsonantInventory[3]);
+                Console.WriteLine(globalConsonantInventory[3].symbol);//d
+                consonantInventory.Add(globalConsonantInventory[4]);
+                Console.WriteLine(globalConsonantInventory[4].symbol);//k
+                consonantInventory.Add(globalConsonantInventory[5]);
+                Console.WriteLine(globalConsonantInventory[5].symbol);//g
 
                 //affricates
-                //consonantInventory.Add(globalConsonantInventory[6]);
-                //Console.WriteLine(globalConsonantInventory[6].symbol);//j
+                consonantInventory.Add(globalConsonantInventory[6]);
+                Console.WriteLine(globalConsonantInventory[6].symbol);//j
                 consonantInventory.Add(globalConsonantInventory[7]);
                 Console.WriteLine(globalConsonantInventory[7].symbol);//ch
-                //consonantInventory.Add(globalConsonantInventory[8]);
-                //Console.WriteLine(globalConsonantInventory[8].symbol);//dz
+                consonantInventory.Add(globalConsonantInventory[8]);
+                Console.WriteLine(globalConsonantInventory[8].symbol);//dz
                 consonantInventory.Add(globalConsonantInventory[9]);
                 Console.WriteLine(globalConsonantInventory[9].symbol);//ts
 
                 //fricatives
-                //consonantInventory.Add(globalConsonantInventory[10]);
-                //Console.WriteLine(globalConsonantInventory[10].symbol);//v
+                consonantInventory.Add(globalConsonantInventory[10]);
+                Console.WriteLine(globalConsonantInventory[10].symbol);//v
                 consonantInventory.Add(globalConsonantInventory[11]);
                 Console.WriteLine(globalConsonantInventory[11].symbol);//f
-                //consonantInventory.Add(globalConsonantInventory[12]);
-                //Console.WriteLine(globalConsonantInventory[12].symbol);//th
-                //consonantInventory.Add(globalConsonantInventory[13]);
-                //Console.WriteLine(globalConsonantInventory[13].symbol);//th
-                consonantInventory.Add(globalConsonantInventory[14]);
-                Console.WriteLine(globalConsonantInventory[14].symbol);//th
+                consonantInventory.Add(globalConsonantInventory[12]);
+                Console.WriteLine(globalConsonantInventory[12].symbol);//th
+                ////consonantInventory.Add(globalConsonantInventory[13]);
+                ////Console.WriteLine(globalConsonantInventory[13].symbol);//th
+                ////consonantInventory.Add(globalConsonantInventory[14]);
+                ////Console.WriteLine(globalConsonantInventory[14].symbol);//th
                 //consonantInventory.Add(globalConsonantInventory[15]);
                 //Console.WriteLine(globalConsonantInventory[15].symbol);//f
-                //consonantInventory.Add(globalConsonantInventory[16]);
-                //Console.WriteLine(globalConsonantInventory[16].symbol);//z
+                consonantInventory.Add(globalConsonantInventory[16]);
+                Console.WriteLine(globalConsonantInventory[16].symbol);//z
                 consonantInventory.Add(globalConsonantInventory[17]);
                 Console.WriteLine(globalConsonantInventory[17].symbol);//s
-                //consonantInventory.Add(globalConsonantInventory[18]);
-                //Console.WriteLine(globalConsonantInventory[18].symbol);//zh
+                consonantInventory.Add(globalConsonantInventory[18]);
+                Console.WriteLine(globalConsonantInventory[18].symbol);//zh
                 consonantInventory.Add(globalConsonantInventory[19]);
                 Console.WriteLine(globalConsonantInventory[19].symbol);//sh
                 //consonantInventory.Add(globalConsonantInventory[20]);
                 //Console.WriteLine(globalConsonantInventory[20].symbol);//h
-                //consonantInventory.Add(globalConsonantInventory[21]);
-                //Console.WriteLine(globalConsonantInventory[21].symbol);//h
-                //consonantInventory.Add(globalConsonantInventory[22]);
-                //Console.WriteLine(globalConsonantInventory[22].symbol);//jh
+                consonantInventory.Add(globalConsonantInventory[21]);
+                Console.WriteLine(globalConsonantInventory[21].symbol);//h
+                consonantInventory.Add(globalConsonantInventory[22]);
+                Console.WriteLine(globalConsonantInventory[22].symbol);//jh
 
                 //nasals
                 consonantInventory.Add(globalConsonantInventory[23]);
                 Console.WriteLine(globalConsonantInventory[23].symbol);//m
-                //consonantInventory.Add(globalConsonantInventory[24]);
-                //Console.WriteLine(globalConsonantInventory[24].symbol);//m
+                ////consonantInventory.Add(globalConsonantInventory[24]);
+                ////Console.WriteLine(globalConsonantInventory[24].symbol);//m
                 consonantInventory.Add(globalConsonantInventory[25]);
                 Console.WriteLine(globalConsonantInventory[25].symbol);//n
-                //consonantInventory.Add(globalConsonantInventory[26]);
-                //Console.WriteLine(globalConsonantInventory[26].symbol);//n
+                ////consonantInventory.Add(globalConsonantInventory[26]);
+                ////Console.WriteLine(globalConsonantInventory[26].symbol);//n
 
                 //approximant glides
                 consonantInventory.Add(globalConsonantInventory[27]);
                 Console.WriteLine(globalConsonantInventory[27].symbol);//y
-                //consonantInventory.Add(globalConsonantInventory[28]);
-                //Console.WriteLine(globalConsonantInventory[28].symbol);//w
+                consonantInventory.Add(globalConsonantInventory[28]);
+                Console.WriteLine(globalConsonantInventory[28].symbol);//w
 
                 //approximant liquids
-                //consonantInventory.Add(globalConsonantInventory[29]);
-                //Console.WriteLine(globalConsonantInventory[29].symbol); //r
+                consonantInventory.Add(globalConsonantInventory[29]);
+                Console.WriteLine(globalConsonantInventory[29].symbol); //r
                 consonantInventory.Add(globalConsonantInventory[30]);
                 Console.WriteLine(globalConsonantInventory[30].symbol);//l
-                //consonantInventory.Add(globalConsonantInventory[31]);
-                //Console.WriteLine(globalConsonantInventory[31].symbol);//l
+                ////consonantInventory.Add(globalConsonantInventory[31]);
+                ////Console.WriteLine(globalConsonantInventory[31].symbol);//l
 
                 noConsonants = consonantInventory.Count();
 
@@ -602,14 +602,14 @@ namespace conlang_gen
                 Console.WriteLine(globalVowelInventory[0].symbol); //a
                 vowelInventory.Add(globalVowelInventory[1]);
                 Console.WriteLine(globalVowelInventory[1].symbol);//e
-                vowelInventory.Add(globalVowelInventory[2]);
-                Console.WriteLine(globalVowelInventory[2].symbol);//i
-                vowelInventory.Add(globalVowelInventory[3]);
-                Console.WriteLine(globalVowelInventory[3].symbol);//o
+                //vowelInventory.Add(globalVowelInventory[2]);
+                //Console.WriteLine(globalVowelInventory[2].symbol);//i
+                //vowelInventory.Add(globalVowelInventory[3]);
+                //Console.WriteLine(globalVowelInventory[3].symbol);//o
                 //vowelInventory.Add(globalVowelInventory[4]);
                 //Console.WriteLine(globalVowelInventory[4].symbol);//ó
-                vowelInventory.Add(globalVowelInventory[5]);
-                Console.WriteLine(globalVowelInventory[5].symbol);//u
+                //vowelInventory.Add(globalVowelInventory[5]);
+                //Console.WriteLine(globalVowelInventory[5].symbol);//u
 
                 noVowels = vowelInventory.Count();
             }
@@ -886,8 +886,8 @@ namespace conlang_gen
             if(setSyllableConstruction) //CUSTOM
             {
                 random = new Random(seed);
-                onsetLimit = 0;
-                codaLimit = 3;
+                onsetLimit = 2;
+                codaLimit = 2;
 
                 Console.WriteLine(""); //take a new line
                 Console.WriteLine("onset limit = " + onsetLimit);
@@ -1044,6 +1044,10 @@ namespace conlang_gen
                 onsetLimit = random.Next(0, 5);
                 codaLimit = random.Next(0, 5);
 
+                //CUSTOM
+                onsetLimit = 2;
+                codaLimit = 2;
+
                 if (onsetLimit + codaLimit == 0)
                 {
                     int coin = random.Next(0, 2);
@@ -1068,6 +1072,9 @@ namespace conlang_gen
                     //how many rules for 1 onset are there?
                     int ruleNo = random.Next(0, 3);
 
+                    //CUSTOM
+                    ruleNo = random.Next(0, 5);
+
                     if (ruleNo >= consonantInventory.Count)
                     {
                         ruleNo = 1;
@@ -1086,6 +1093,9 @@ namespace conlang_gen
                     {
                         //2: based on types (voiced fricative or affricate (all except SSP or non SSP) + nasal or liquid
                         ruleNo = random.Next(0, 5);
+                        
+                        //CUSTOM
+                        ruleNo = random.Next(10, 20);
 
                         Console.WriteLine(""); //take a new line
                         Console.WriteLine("2 Onset Rules: " + ruleNo);
@@ -1108,6 +1118,9 @@ namespace conlang_gen
                         {
                             //3: based on individual sounds (x (SSP or non SSP) + type + type
                             ruleNo = random.Next(0, 4);
+
+                            //CUSTOM
+                            ruleNo = random.Next(10, 20);
 
                             Console.WriteLine(""); //take a new line
                             Console.WriteLine("3 Onset Rules: " + ruleNo);
@@ -1170,6 +1183,9 @@ namespace conlang_gen
                     //how many rules for 1 onset are there?
                     int ruleNo = random.Next(0, 3);
 
+                    //CUSTOM
+                    ruleNo = random.Next(0, 5);
+
                     if (ruleNo >= consonantInventory.Count)
                     {
                         ruleNo = 1;
@@ -1210,6 +1226,9 @@ namespace conlang_gen
                             //3: based on individual sounds (x (SSP or non SSP) + type + type
                             ruleNo = random.Next(0, 4);
 
+                            //CUSTOM
+                            ruleNo = random.Next(10, 20);
+
                             Console.WriteLine(""); //take a new line
                             Console.WriteLine("3 Coda Rules: " + ruleNo);
                             for (int i = 0; i < ruleNo; i++)
@@ -1235,6 +1254,9 @@ namespace conlang_gen
                             {
                                 //4: based on individual sounds (x + y + type + type)
                                 ruleNo = random.Next(0, 3);
+
+                                //CUSTOM
+                                ruleNo = random.Next(10, 20);
 
                                 Console.WriteLine(""); //take a new line
                                 Console.WriteLine("4 Coda Rules: " + ruleNo);
