@@ -372,6 +372,7 @@ namespace conlang_gen
 
         static Random random1 = new Random();
         static int seed = random1.Next();
+        //static int seed = 38;
         static Random random = new Random(seed);
 
         //static Random random = new Random(118839579); //defined seed
@@ -433,7 +434,7 @@ namespace conlang_gen
             Clause clause1 = CreateClause("and", nom.symbol, acc.symbol, verb.symbol);
 
             //And the rich brother should rejoice.
-            nom = CreateNounPhrase("brother", Case.nominative, "rich", "", Definiteness.definite, Plurality.singular, Gender.masculine, false);
+            nom = CreateNounPhrase("sibling", Case.nominative, "rich", "", Definiteness.definite, Plurality.singular, Gender.masculine, false);
             verb = CreateVerbPhrase("rejoice", "", Tense.present, Modality.obligative);
 
             Clause clause2 = CreateClause("and", nom.symbol, "", verb.symbol);
@@ -453,54 +454,54 @@ namespace conlang_gen
 
 
 
-            //The fisherwoman is fishing in the lake near her small house.
-            nom = CreateNounPhrase("one who fishes", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
-            verb = CreateVerbPhrase("fish", "", Tense.present, Modality.NULL, Aspect.continuous);
-            NounPhrase appendVerb = CreateNounPhrase("lake", Case.nominative, "", "in", Definiteness.definite, Plurality.singular);
-            NounPhrase appendVerb2 = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("house", Case.nominative), "small", "near", Definiteness.NULL, Plurality.NULL, Gender.feminine);
-            Clause clause4 = CreateClause("", nom.symbol, "", verb.symbol + " " + appendVerb.symbol + " " + appendVerb2.symbol);
+            ////The fisherwoman is fishing in the lake near her small house.
+            //nom = CreateNounPhrase("one who fishes", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
+            //verb = CreateVerbPhrase("fish", "", Tense.present, Modality.NULL, Aspect.continuous);
+            //NounPhrase appendVerb = CreateNounPhrase("lake", Case.nominative, "", "in", Definiteness.definite, Plurality.singular);
+            //NounPhrase appendVerb2 = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("house", Case.nominative), "small", "near", Definiteness.NULL, Plurality.NULL, Gender.feminine);
+            //Clause clause4 = CreateClause("", nom.symbol, "", verb.symbol + " " + appendVerb.symbol + " " + appendVerb2.symbol);
 
-            //She caught nine fish.
-            nom = CreateNounPhrase("third person pronoun", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
-            acc = CreateNounPhrase("fish", Case.nominative, "nine", "", Definiteness.NULL, Plurality.singular, Gender.feminine, false);
-            verb = CreateVerbPhrase("catch", "", Tense.past);
-            Clause clause5 = CreateClause("", nom.symbol, acc.symbol, verb.symbol);
+            ////She caught nine fish.
+            //nom = CreateNounPhrase("third person pronoun", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
+            //acc = CreateNounPhrase("fish", Case.nominative, "nine", "", Definiteness.NULL, Plurality.plural, Gender.masculine, false);
+            //verb = CreateVerbPhrase("catch", "", Tense.past);
+            //Clause clause5 = CreateClause("", nom.symbol, acc.symbol, verb.symbol);
 
-            //Three were rotting.
-            nom = CreateNounPhrase("three", Case.nominative, "", "", Definiteness.NULL, Plurality.plural, Gender.feminine, false);
-            verb = CreateVerbPhrase("rot", "", Tense.past, Modality.NULL, Aspect.continuous);
-            Clause clause6 = CreateClause("", nom.symbol, "", verb.symbol);
+            ////Three were rotting.
+            //nom = CreateNounPhrase("three", Case.nominative, "", "", Definiteness.NULL, Plurality.plural, Gender.masculine, false);
+            //verb = CreateVerbPhrase("rot", "", Tense.past, Modality.NULL, Aspect.continuous);
+            //Clause clause6 = CreateClause("", nom.symbol, "", verb.symbol);
 
-            //Five were aberrant.
-            nom = CreateNounPhrase("five", Case.nominative, "", "", Definiteness.NULL, Plurality.plural, Gender.feminine, false);
-            verb = CreateVerbPhrase("aberrant", "", Tense.past);
-            Clause clause7 = CreateClause("", nom.symbol, "", verb.symbol);
+            ////Five were aberrant.
+            //nom = CreateNounPhrase("five", Case.nominative, "", "", Definiteness.NULL, Plurality.plural, Gender.masculine, false);
+            //verb = CreateVerbPhrase("aberrant", "", Tense.past);
+            //Clause clause7 = CreateClause("", nom.symbol, "", verb.symbol);
 
-            //One was healthy.
-            nom = CreateNounPhrase("one", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.feminine, false);
-            verb = CreateVerbPhrase("healthy", "", Tense.past);
-            Clause clause8 = CreateClause("", nom.symbol, "", verb.symbol);
+            ////One was healthy.
+            //nom = CreateNounPhrase("one", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.masculine, false);
+            //verb = CreateVerbPhrase("healthy", "", Tense.past);
+            //Clause clause8 = CreateClause("", nom.symbol, "", verb.symbol);
 
-            //The fisherwoman must catch a larger amount of fish.
-            nom = CreateNounPhrase("one who fishes", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
-            acc = CreateNounPhrase("amount", Case.nominative, "larger", "", Definiteness.indefinite, Plurality.singular, Gender.neuter, false);
-            NounPhrase appendNoun = CreateNounPhrase("fish", Case.nominative, "", "of", Definiteness.NULL, Plurality.plural);
-            verb = CreateVerbPhrase("catch", "", Tense.future, Modality.obligative);
-            Clause clause9 = CreateClause("", nom.symbol, acc.symbol + " " + appendNoun.symbol, verb.symbol);
+            ////The fisherwoman must catch a larger amount of fish.
+            //nom = CreateNounPhrase("one who fishes", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
+            //acc = CreateNounPhrase("amount", Case.nominative, "larger", "", Definiteness.indefinite, Plurality.singular, Gender.neuter, false);
+            //NounPhrase appendNoun = CreateNounPhrase("fish", Case.nominative, "", "of", Definiteness.NULL, Plurality.plural, Gender.masculine);
+            //verb = CreateVerbPhrase("catch", "", Tense.future, Modality.obligative);
+            //Clause clause9 = CreateClause("", nom.symbol, acc.symbol + " " + appendNoun.symbol, verb.symbol);
 
-            //Or her hungry children will starve.
-            nom = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("child", Case.nominative, "hungry", "", Definiteness.NULL, Plurality.plural), "", "", Definiteness.definite, Plurality.singular, Gender.feminine);
-            verb = CreateVerbPhrase("starve", "", Tense.future, Modality.conditional);
-            Clause clause10 = CreateClause("or", nom.symbol, "", verb.symbol);
+            ////Or her hungry children will starve.
+            //nom = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("child", Case.nominative, "hungry", "", Definiteness.NULL, Plurality.plural, Gender.masculine), "", "", Definiteness.definite, Plurality.singular, Gender.feminine);
+            //verb = CreateVerbPhrase("starve", "", Tense.future, Modality.conditional);
+            //Clause clause10 = CreateClause("or", nom.symbol, "", verb.symbol);
 
-            Console.WriteLine();
-            Console.WriteLine("The fisherwoman is fishing in the lake near her small house. She caught nine fish. Three were rotting. Five were aberrant. One was healthy. The fisherwoman must catch a larger amount of fish. Or her children will starve.");
-            Console.WriteLine(clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol);
+            //Console.WriteLine();
+            //Console.WriteLine("The fisherwoman is fishing in the lake near her small house. She caught nine fish. Three were rotting. Five were aberrant. One was healthy. The fisherwoman must catch a larger amount of fish. Or her children will starve.");
+            //Console.WriteLine(clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol);
             
             using (StreamWriter sw = new StreamWriter(stream))
             {
-                //sw.WriteLine(seed + ": " + clause1.symbol + " " + clause2.symbol + " " + clause3.symbol);
-                sw.WriteLine(seed + ": " + clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol);
+                sw.WriteLine(seed + ": " + clause1.symbol + " " + clause2.symbol + " " + clause3.symbol);
+                //sw.WriteLine(seed + ": " + clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol);
             }
         }
 
@@ -556,9 +557,9 @@ namespace conlang_gen
                 //Console.WriteLine(globalConsonantInventory[13].symbol);//th
                 consonantInventory.Add(globalConsonantInventory[14]);
                 Console.WriteLine(globalConsonantInventory[14].symbol);//th
-                consonantInventory.Add(globalConsonantInventory[15]);
+                //consonantInventory.Add(globalConsonantInventory[15]);
                 //Console.WriteLine(globalConsonantInventory[15].symbol);//f
-                //consonantInventory.Add(globalConsonantInventory[16]);
+                consonantInventory.Add(globalConsonantInventory[16]);
                 Console.WriteLine(globalConsonantInventory[16].symbol);//z
                 consonantInventory.Add(globalConsonantInventory[17]);
                 Console.WriteLine(globalConsonantInventory[17].symbol);//s
