@@ -2142,7 +2142,7 @@ namespace conlang_gen
 
                 
                 nounRules.possessive = true;
-                CreateAnAffixOrAux(true, false, GrammaticalMeaning.possessive);
+                //CreateAnAffixOrAux(true, false, GrammaticalMeaning.possessive);
 
                 random = new Random(seed);
             }
