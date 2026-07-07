@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("conlang-gen")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9a9952c6c35a8b3d0bac8f0a66bf606a52b89972")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a90e62ccb4e760973167e8165dd32a165fd19fa8")]
 [assembly: System.Reflection.AssemblyProductAttribute("conlang-gen")]
 [assembly: System.Reflection.AssemblyTitleAttribute("conlang-gen")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
