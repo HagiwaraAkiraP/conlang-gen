@@ -371,8 +371,8 @@ namespace conlang_gen
         static List<List<Consonant>> syllableCodaRuleFourFourth = new List<List<Consonant>>();
 
         static Random random1 = new Random();
-        //static int seed = random1.Next();
-        static int seed = 11;
+        static int seed = random1.Next();
+        //static int seed = 36;
         static Random random = new Random(seed);
 
         static bool debugEnglishLexicon = false;
@@ -380,9 +380,9 @@ namespace conlang_gen
         //Search for CUSTOM to find all places that rules can be customised to your liking
         static bool setVerbRules = true;
         static bool setNounRules = true;
-        static bool setSoundInventory = true;
-        static bool setSyllableConstruction = true;
-        static bool setWordOrder = true;
+        static bool setSoundInventory = false;
+        static bool setSyllableConstruction = false;
+        static bool setWordOrder = false;
 
         static void Main()
         {
