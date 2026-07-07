@@ -439,67 +439,101 @@ namespace conlang_gen
 
             //Because he needs God.
             nom = CreateNounPhrase("third person pronoun", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.masculine, false);
-            acc = CreateNounPhrase("God", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.masculine, false);
+            acc = CreateNounPhrase("God", Case.accusative, "", "", Definiteness.NULL, Plurality.singular, Gender.masculine, false);
             verb = CreateVerbPhrase("need", "", Tense.present);
 
             Clause clause3 = CreateClause("because", nom.symbol, acc.symbol, verb.symbol);
 
-            Console.WriteLine();
-            Console.WriteLine("And the poor brother should rejoice in God's exaltation. And the rich brother should rejoice. Because he needs God.");
-            Console.WriteLine(clause1.symbol + " " + clause2.symbol + " " + clause3.symbol);
 
+            //He will die like a grass flower
+            nom = CreateNounPhrase("third person pronoun", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.masculine, false);
+            verb = CreateVerbPhrase("die", "", Tense.future);
+            NounPhrase appendVerb = CreateNounPhrase("flower", Case.nominative, "grass", "like", Definiteness.indefinite, Plurality.singular);
+            Clause clause11 = CreateClause("", nom.symbol, "", verb.symbol + " " + appendVerb.symbol);
 
+            //For the sun rose with the burning heat
+            nom = CreateNounPhrase("sun", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.masculine, false);
+            verb = CreateVerbPhrase("rose", "", Tense.past);
+            appendVerb = CreateNounPhrase("heat", Case.nominative, "burn", "with", Definiteness.definite, Plurality.singular);
+            Clause clause12 = CreateClause("for", nom.symbol, "", verb.symbol + " " + appendVerb.symbol);
 
+            //and withered the grass
+            acc = CreateNounPhrase("grass", Case.accusative, "", "", Definiteness.definite, Plurality.singular, Gender.NULL, false);
+            verb = CreateVerbPhrase("wither", "", Tense.past);
+            Clause clause13 = CreateClause("and", "", acc.symbol, verb.symbol);
 
+            //and the grass flower fell.
+            nom = CreateNounPhrase("flower", Case.nominative, "grass", "", Definiteness.definite, Plurality.singular);
+            verb = CreateVerbPhrase("fall", "", Tense.past);
+            Clause clause14 = CreateClause("and", nom.symbol, "", verb.symbol);
 
-            //The fisherwoman is fishing in the lake near her small house.
-            nom = CreateNounPhrase("one who fishes", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
-            verb = CreateVerbPhrase("fish", "", Tense.present, Modality.NULL, Aspect.continuous);
-            NounPhrase appendVerb = CreateNounPhrase("lake", Case.nominative, "", "in", Definiteness.definite, Plurality.singular);
-            NounPhrase appendVerb2 = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("house", Case.nominative), "small", "near", Definiteness.NULL, Plurality.NULL, Gender.feminine);
-            Clause clause4 = CreateClause("", nom.symbol, "", verb.symbol + " " + appendVerb.symbol + " " + appendVerb2.symbol);
+            //and its beauty perished
+            nom = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("beauty", Case.nominative), "", "", Definiteness.NULL, Plurality.NULL, Gender.feminine);
+            verb = CreateVerbPhrase("perish", "", Tense.past);
+            Clause clause15 = CreateClause("and", nom.symbol, "", verb.symbol);
 
-            //She caught nine fish.
-            nom = CreateNounPhrase("third person pronoun", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
-            acc = CreateNounPhrase("fish", Case.nominative, "nine", "", Definiteness.NULL, Plurality.plural, Gender.masculine, false);
-            verb = CreateVerbPhrase("catch", "", Tense.past);
-            Clause clause5 = CreateClause("", nom.symbol, acc.symbol, verb.symbol);
-
-            //Three were rotting.
-            nom = CreateNounPhrase("three", Case.nominative, "", "", Definiteness.NULL, Plurality.plural, Gender.masculine, false);
-            verb = CreateVerbPhrase("rot", "", Tense.past, Modality.NULL, Aspect.continuous);
-            Clause clause6 = CreateClause("", nom.symbol, "", verb.symbol);
-
-            //Five were aberrant.
-            nom = CreateNounPhrase("five", Case.nominative, "", "", Definiteness.NULL, Plurality.plural, Gender.masculine, false);
-            verb = CreateVerbPhrase("aberrant", "", Tense.past);
-            Clause clause7 = CreateClause("", nom.symbol, "", verb.symbol);
-
-            //One was healthy.
-            nom = CreateNounPhrase("one", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.masculine, false);
-            verb = CreateVerbPhrase("healthy", "", Tense.past);
-            Clause clause8 = CreateClause("", nom.symbol, "", verb.symbol);
-
-            //The fisherwoman must catch a larger amount of fish.
-            nom = CreateNounPhrase("one who fishes", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
-            acc = CreateNounPhrase("amount", Case.nominative, "larger", "", Definiteness.indefinite, Plurality.singular, Gender.neuter, false);
-            NounPhrase appendNoun = CreateNounPhrase("fish", Case.nominative, "", "of", Definiteness.NULL, Plurality.plural, Gender.masculine);
-            verb = CreateVerbPhrase("catch", "", Tense.future, Modality.obligative);
-            Clause clause9 = CreateClause("", nom.symbol, acc.symbol + " " + appendNoun.symbol, verb.symbol);
-
-            //Or her hungry children will starve.
-            nom = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("child", Case.nominative, "hungry", "", Definiteness.NULL, Plurality.plural, Gender.masculine), "", "", Definiteness.definite, Plurality.singular, Gender.feminine);
-            verb = CreateVerbPhrase("starve", "", Tense.future, Modality.conditional);
-            Clause clause10 = CreateClause("or", nom.symbol, "", verb.symbol);
+            //so to the rich brother will die 
+            nom = CreateNounPhrase("sibling", Case.nominative, "rich", "", Definiteness.definite, Plurality.singular, Gender.masculine, false);
+            verb = CreateVerbPhrase("die", "", Tense.future);
+            Clause clause16 = CreateClause("so to", nom.symbol, "", verb.symbol);
 
             Console.WriteLine();
-            Console.WriteLine("The fisherwoman is fishing in the lake near her small house. She caught nine fish. Three were rotting. Five were aberrant. One was healthy. The fisherwoman must catch a larger amount of fish. Or her children will starve.");
-            Console.WriteLine(clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol);
+            Console.WriteLine("And the poor brother should rejoice in God's exaltation. And the rich brother should rejoice. Because he needs God. " +
+                "He will die like a grass flower. For the sun rose with the burning heat. And withered the grass. And the grass flower fell. And its beauty perished. so to the rich brother will die.");
+            Console.WriteLine(clause1.symbol + " " + clause2.symbol + " " + clause3.symbol + " " + clause11.symbol + " " + clause12.symbol + " " + clause13.symbol + " " + clause14.symbol + " " + clause15.symbol + " " + clause16.symbol);
+
+
+
+
+
+            ////The fisherwoman is fishing in the lake near her small house.
+            //nom = CreateNounPhrase("one who fishes", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
+            //verb = CreateVerbPhrase("fish", "", Tense.present, Modality.NULL, Aspect.continuous);
+            //appendVerb = CreateNounPhrase("lake", Case.nominative, "", "in", Definiteness.definite, Plurality.singular);
+            //NounPhrase appendVerb2 = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("house", Case.nominative), "small", "near", Definiteness.NULL, Plurality.NULL, Gender.feminine);
+            //Clause clause4 = CreateClause("", nom.symbol, "", verb.symbol + " " + appendVerb.symbol + " " + appendVerb2.symbol);
+
+            ////She caught nine fish.
+            //nom = CreateNounPhrase("third person pronoun", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
+            //acc = CreateNounPhrase("fish", Case.nominative, "nine", "", Definiteness.NULL, Plurality.plural, Gender.masculine, false);
+            //verb = CreateVerbPhrase("catch", "", Tense.past);
+            //Clause clause5 = CreateClause("", nom.symbol, acc.symbol, verb.symbol);
+
+            ////Three were rotting.
+            //nom = CreateNounPhrase("three", Case.nominative, "", "", Definiteness.NULL, Plurality.plural, Gender.masculine, false);
+            //verb = CreateVerbPhrase("rot", "", Tense.past, Modality.NULL, Aspect.continuous);
+            //Clause clause6 = CreateClause("", nom.symbol, "", verb.symbol);
+
+            ////Five were aberrant.
+            //nom = CreateNounPhrase("five", Case.nominative, "", "", Definiteness.NULL, Plurality.plural, Gender.masculine, false);
+            //verb = CreateVerbPhrase("aberrant", "", Tense.past);
+            //Clause clause7 = CreateClause("", nom.symbol, "", verb.symbol);
+
+            ////One was healthy.
+            //nom = CreateNounPhrase("one", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.masculine, false);
+            //verb = CreateVerbPhrase("healthy", "", Tense.past);
+            //Clause clause8 = CreateClause("", nom.symbol, "", verb.symbol);
+
+            ////The fisherwoman must catch a larger amount of fish.
+            //nom = CreateNounPhrase("one who fishes", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
+            //acc = CreateNounPhrase("amount", Case.nominative, "larger", "", Definiteness.indefinite, Plurality.singular, Gender.neuter, false);
+            //NounPhrase appendNoun = CreateNounPhrase("fish", Case.nominative, "", "of", Definiteness.NULL, Plurality.plural, Gender.masculine);
+            //verb = CreateVerbPhrase("catch", "", Tense.future, Modality.obligative);
+            //Clause clause9 = CreateClause("", nom.symbol, acc.symbol + " " + appendNoun.symbol, verb.symbol);
+
+            ////Or her hungry children will starve.
+            //nom = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("child", Case.nominative, "hungry", "", Definiteness.NULL, Plurality.plural, Gender.masculine), "", "", Definiteness.definite, Plurality.singular, Gender.feminine);
+            //verb = CreateVerbPhrase("starve", "", Tense.future, Modality.conditional);
+            //Clause clause10 = CreateClause("or", nom.symbol, "", verb.symbol);
+
+            //Console.WriteLine();
+            //Console.WriteLine("The fisherwoman is fishing in the lake near her small house. She caught nine fish. Three were rotting. Five were aberrant. One was healthy. The fisherwoman must catch a larger amount of fish. Or her children will starve.");
+            //Console.WriteLine(clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol);
 
             using (StreamWriter sw = new StreamWriter(stream))
             {
-                //sw.WriteLine(seed + ": " + clause1.symbol + " " + clause2.symbol + " " + clause3.symbol);
-                sw.WriteLine(seed + ": " + clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol);
+                sw.WriteLine(seed + ": " + clause1.symbol + " " + clause2.symbol + " " + clause3.symbol + " " + clause11.symbol + " " + clause12.symbol + " " + clause13.symbol + " " + clause14.symbol + " " + clause15.symbol + " " + clause16.symbol);
+                //sw.WriteLine(seed + ": " + clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol);
             }
         }
 
@@ -886,8 +920,8 @@ namespace conlang_gen
             if(setSyllableConstruction) //CUSTOM
             {
                 random = new Random(seed);
-                onsetLimit = 0;
-                codaLimit = 3;
+                onsetLimit = 2;
+                codaLimit = 1;
 
                 Console.WriteLine(""); //take a new line
                 Console.WriteLine("onset limit = " + onsetLimit);
@@ -899,30 +933,30 @@ namespace conlang_gen
                     Console.WriteLine("1 Onset Rules: ");
 
                     //define consonants which can't exist alone as onsets
-                    syllableOnsetRuleOneExcluded.Add(consonantInventory[0]);
-                    Console.WriteLine("exclude " + consonantInventory[0].symbol);
-                    syllableOnsetRuleOneExcluded.Add(consonantInventory[1]);
-                    Console.WriteLine("exclude " + consonantInventory[1].symbol);
-                    syllableOnsetRuleOneExcluded.Add(consonantInventory[2]);
-                    Console.WriteLine("exclude " + consonantInventory[2].symbol);
-                    syllableOnsetRuleOneExcluded.Add(consonantInventory[3]);
-                    Console.WriteLine("exclude " + consonantInventory[3].symbol);
-                    syllableOnsetRuleOneExcluded.Add(consonantInventory[4]);
-                    Console.WriteLine("exclude " + consonantInventory[4].symbol);
-                    syllableOnsetRuleOneExcluded.Add(consonantInventory[5]);
-                    Console.WriteLine("exclude " + consonantInventory[5].symbol);
-                    syllableOnsetRuleOneExcluded.Add(consonantInventory[6]);
-                    Console.WriteLine("exclude " + consonantInventory[6].symbol);
-                    syllableOnsetRuleOneExcluded.Add(consonantInventory[7]);
-                    Console.WriteLine("exclude " + consonantInventory[7].symbol);
-                    syllableOnsetRuleOneExcluded.Add(consonantInventory[8]);
-                    Console.WriteLine("exclude " + consonantInventory[8].symbol);
-                    syllableOnsetRuleOneExcluded.Add(consonantInventory[9]);
-                    Console.WriteLine("exclude " + consonantInventory[9].symbol);
-                    syllableOnsetRuleOneExcluded.Add(consonantInventory[10]);
-                    Console.WriteLine("exclude " + consonantInventory[10].symbol);
-                    syllableOnsetRuleOneExcluded.Add(consonantInventory[11]);
-                    Console.WriteLine("exclude " + consonantInventory[11].symbol);
+                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[0]);
+                    //Console.WriteLine("exclude " + consonantInventory[0].symbol);
+                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[1]);
+                    //Console.WriteLine("exclude " + consonantInventory[1].symbol);
+                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[2]);
+                    //Console.WriteLine("exclude " + consonantInventory[2].symbol);
+                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[3]);
+                    //Console.WriteLine("exclude " + consonantInventory[3].symbol);
+                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[4]);
+                    //Console.WriteLine("exclude " + consonantInventory[4].symbol);
+                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[5]);
+                    //Console.WriteLine("exclude " + consonantInventory[5].symbol);
+                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[6]);
+                    //Console.WriteLine("exclude " + consonantInventory[6].symbol);
+                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[7]);
+                    //Console.WriteLine("exclude " + consonantInventory[7].symbol);
+                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[8]);
+                    //Console.WriteLine("exclude " + consonantInventory[8].symbol);
+                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[9]);
+                    //Console.WriteLine("exclude " + consonantInventory[9].symbol);
+                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[10]);
+                    //Console.WriteLine("exclude " + consonantInventory[10].symbol);
+                    //syllableOnsetRuleOneExcluded.Add(consonantInventory[11]);
+                    //Console.WriteLine("exclude " + consonantInventory[11].symbol);
 
                     if (onsetLimit > 1) //if two or more onset consonants allowed
                     {
@@ -968,30 +1002,30 @@ namespace conlang_gen
                     Console.WriteLine("1 Coda Rules: ");
 
                     //define consonants which can't exist alone as codas
-                    syllableCodaRuleOneExcluded.Add(consonantInventory[0]);
-                    Console.WriteLine("exclude " + consonantInventory[0].symbol);
-                    syllableCodaRuleOneExcluded.Add(consonantInventory[1]);
-                    Console.WriteLine("exclude " + consonantInventory[1].symbol);
-                    syllableCodaRuleOneExcluded.Add(consonantInventory[2]);
-                    Console.WriteLine("exclude " + consonantInventory[2].symbol);
-                    syllableCodaRuleOneExcluded.Add(consonantInventory[3]);
-                    Console.WriteLine("exclude " + consonantInventory[3].symbol);
-                    syllableCodaRuleOneExcluded.Add(consonantInventory[4]);
-                    Console.WriteLine("exclude " + consonantInventory[4].symbol);
-                    syllableCodaRuleOneExcluded.Add(consonantInventory[5]);
-                    Console.WriteLine("exclude " + consonantInventory[5].symbol);
-                    syllableCodaRuleOneExcluded.Add(consonantInventory[6]);
-                    Console.WriteLine("exclude " + consonantInventory[6].symbol);
-                    syllableCodaRuleOneExcluded.Add(consonantInventory[7]);
-                    Console.WriteLine("exclude " + consonantInventory[7].symbol);
-                    syllableCodaRuleOneExcluded.Add(consonantInventory[8]);
-                    Console.WriteLine("exclude " + consonantInventory[8].symbol);
-                    syllableCodaRuleOneExcluded.Add(consonantInventory[9]);
-                    Console.WriteLine("exclude " + consonantInventory[9].symbol);
-                    syllableCodaRuleOneExcluded.Add(consonantInventory[10]);
-                    Console.WriteLine("exclude " + consonantInventory[10].symbol);
-                    syllableCodaRuleOneExcluded.Add(consonantInventory[11]);
-                    Console.WriteLine("exclude " + consonantInventory[11].symbol);
+                    //syllableCodaRuleOneExcluded.Add(consonantInventory[0]);
+                    //Console.WriteLine("exclude " + consonantInventory[0].symbol);
+                    //syllableCodaRuleOneExcluded.Add(consonantInventory[1]);
+                    //Console.WriteLine("exclude " + consonantInventory[1].symbol);
+                    //syllableCodaRuleOneExcluded.Add(consonantInventory[2]);
+                    //Console.WriteLine("exclude " + consonantInventory[2].symbol);
+                    //syllableCodaRuleOneExcluded.Add(consonantInventory[3]);
+                    //Console.WriteLine("exclude " + consonantInventory[3].symbol);
+                    //syllableCodaRuleOneExcluded.Add(consonantInventory[4]);
+                    //Console.WriteLine("exclude " + consonantInventory[4].symbol);
+                    //syllableCodaRuleOneExcluded.Add(consonantInventory[5]);
+                    //Console.WriteLine("exclude " + consonantInventory[5].symbol);
+                    //syllableCodaRuleOneExcluded.Add(consonantInventory[6]);
+                    //Console.WriteLine("exclude " + consonantInventory[6].symbol);
+                    //syllableCodaRuleOneExcluded.Add(consonantInventory[7]);
+                    //Console.WriteLine("exclude " + consonantInventory[7].symbol);
+                    //syllableCodaRuleOneExcluded.Add(consonantInventory[8]);
+                    //Console.WriteLine("exclude " + consonantInventory[8].symbol);
+                    //syllableCodaRuleOneExcluded.Add(consonantInventory[9]);
+                    //Console.WriteLine("exclude " + consonantInventory[9].symbol);
+                    //syllableCodaRuleOneExcluded.Add(consonantInventory[10]);
+                    //Console.WriteLine("exclude " + consonantInventory[10].symbol);
+                    //syllableCodaRuleOneExcluded.Add(consonantInventory[11]);
+                    //Console.WriteLine("exclude " + consonantInventory[11].symbol);
 
                     if (codaLimit > 1) //if two or more coda consonants allowed
                     {
@@ -2105,6 +2139,10 @@ namespace conlang_gen
 
                 nounRules.neuter = true;
                 CreateAnAffixOrAux(false, false, GrammaticalMeaning.neuter);
+
+                
+                nounRules.possessive = true;
+                CreateAnAffixOrAux(true, false, GrammaticalMeaning.possessive);
 
                 random = new Random(seed);
             }
