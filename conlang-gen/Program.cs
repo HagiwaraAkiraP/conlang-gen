@@ -372,19 +372,19 @@ namespace conlang_gen
 
         static Random random1 = new Random();
         //static int seed = random1.Next();
-        static int seed = 1332800334;
+        static int seed = 1933752048;
         static Random random = new Random(seed);
 
         //static Random random = new Random(118839579); //defined seed
 
-        static bool debugEnglishLexicon = false;
+        static bool debugEnglishLexicon = true;
 
         //Search for CUSTOM to find all places that rules can be customised to your liking
         static bool setVerbRules = false;
         static bool setNounRules = false;
         static bool setSoundInventory = false;
         static bool setSyllableConstruction = false;
-        static bool setWordOrder = true;
+        static bool setWordOrder = false;
 
         static void Main()
         {
@@ -431,7 +431,11 @@ namespace conlang_gen
             NounPhrase acc = CreatePossessiveNounPhrase("God", Case.accusative, CreateNounPhrase("exaltation", Case.nominative), "", "in", Definiteness.NULL, Plurality.NULL, Gender.masculine);
             VerbPhrase verb = CreateVerbPhrase("rejoice", "", Tense.present, Modality.obligative);
 
-            Clause clause1 = CreateClause("and", nom.symbol, acc.symbol, verb.symbol);
+            //karen saw the ghost
+            //nom = CreateNounPhrase("Karen", Case.nominative, "", "");
+            //verb = CreateVerbPhrase("see", "", Tense.past);
+            //acc = CreateNounPhrase("ghost", Case.accusative, "", "", Definiteness.definite, Plurality.singular);
+            Clause clause1 = CreateClause("", nom.symbol, acc.symbol, verb.symbol);
 
             //And the rich brother should rejoice.
             nom = CreateNounPhrase("sibling", Case.nominative, "rich", "", Definiteness.definite, Plurality.singular, Gender.masculine, false);
@@ -446,41 +450,41 @@ namespace conlang_gen
 
             Clause clause3 = CreateClause("because", nom.symbol, acc.symbol, verb.symbol);
 
-            ////He will die like a grass flower
-            //nom = CreateNounPhrase("third person pronoun", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.masculine, false);
-            //verb = CreateVerbPhrase("die", "", Tense.future);
-            //NounPhrase appendVerb = CreateNounPhrase("flower", Case.nominative, "grass", "like", Definiteness.indefinite, Plurality.singular);
-            //Clause clause11 = CreateClause("", nom.symbol, "", verb.symbol + " " + appendVerb.symbol);
+            //He will die like a grass flower
+            nom = CreateNounPhrase("third person pronoun", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.masculine, false);
+            verb = CreateVerbPhrase("die", "", Tense.future);
+            NounPhrase appendVerb = CreateNounPhrase("flower", Case.nominative, "grass", "like", Definiteness.indefinite, Plurality.singular);
+            Clause clause11 = CreateClause("", nom.symbol, "", verb.symbol + " " + appendVerb.symbol);
 
-            ////For the sun rose with the burning heat
-            //nom = CreateNounPhrase("sun", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.masculine, false);
-            //verb = CreateVerbPhrase("rose", "", Tense.past);
-            //appendVerb = CreateNounPhrase("heat", Case.nominative, "burn", "with", Definiteness.definite, Plurality.singular);
-            //Clause clause12 = CreateClause("for", nom.symbol, "", verb.symbol + " " + appendVerb.symbol);
+            //For the sun rose with the burning heat
+            nom = CreateNounPhrase("sun", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.masculine, false);
+            verb = CreateVerbPhrase("rose", "", Tense.past);
+            appendVerb = CreateNounPhrase("heat", Case.nominative, "burn", "with", Definiteness.definite, Plurality.singular);
+            Clause clause12 = CreateClause("for", nom.symbol, "", verb.symbol + " " + appendVerb.symbol);
 
-            ////and withered the grass
-            //acc = CreateNounPhrase("grass", Case.accusative, "", "", Definiteness.definite, Plurality.singular, Gender.NULL, false);
-            //verb = CreateVerbPhrase("wither", "", Tense.past);
-            //Clause clause13 = CreateClause("and", "", acc.symbol, verb.symbol);
+            //and withered the grass
+            acc = CreateNounPhrase("grass", Case.accusative, "", "", Definiteness.definite, Plurality.singular, Gender.NULL, false);
+            verb = CreateVerbPhrase("wither", "", Tense.past);
+            Clause clause13 = CreateClause("and", "", acc.symbol, verb.symbol);
 
-            ////and the grass flower fell.
-            //nom = CreateNounPhrase("flower", Case.nominative, "grass", "", Definiteness.definite, Plurality.singular);
-            //verb = CreateVerbPhrase("fall", "", Tense.past);
-            //Clause clause14 = CreateClause("and", nom.symbol, "", verb.symbol);
+            //and the grass flower fell.
+            nom = CreateNounPhrase("flower", Case.nominative, "grass", "", Definiteness.definite, Plurality.singular);
+            verb = CreateVerbPhrase("fall", "", Tense.past);
+            Clause clause14 = CreateClause("and", nom.symbol, "", verb.symbol);
 
-            ////and its beauty perished
-            //nom = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("beauty", Case.nominative), "", "", Definiteness.NULL, Plurality.NULL, Gender.feminine);
-            //verb = CreateVerbPhrase("perish", "", Tense.past);
-            //Clause clause15 = CreateClause("and", nom.symbol, "", verb.symbol);
+            //and its beauty perished
+            nom = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("beauty", Case.nominative), "", "", Definiteness.NULL, Plurality.NULL, Gender.feminine);
+            verb = CreateVerbPhrase("perish", "", Tense.past);
+            Clause clause15 = CreateClause("and", nom.symbol, "", verb.symbol);
 
-            ////so to the rich brother will die 
-            //nom = CreateNounPhrase("sibling", Case.nominative, "rich", "", Definiteness.definite, Plurality.singular, Gender.masculine, false);
-            //verb = CreateVerbPhrase("die", "", Tense.future);
-            //Clause clause16 = CreateClause("so to", nom.symbol, "", verb.symbol);
+            //so to the rich brother will die 
+            nom = CreateNounPhrase("sibling", Case.nominative, "rich", "", Definiteness.definite, Plurality.singular, Gender.masculine, false);
+            verb = CreateVerbPhrase("die", "", Tense.future);
+            Clause clause16 = CreateClause("so to", nom.symbol, "", verb.symbol);
 
-            //Console.WriteLine("And the poor brother should rejoice in God's exaltation. And the rich brother should rejoice. Because he needs God. " +
-            //    "He will die like a grass flower. For the sun rose with the burning heat. And withered the grass. And the grass flower fell. And its beauty perished. so to the rich brother will die.");
-            //Console.WriteLine(clause1.symbol + " " + clause2.symbol + " " + clause3.symbol + " " + clause11.symbol + " " + clause12.symbol + " " + clause13.symbol + " " + clause14.symbol + " " + clause15.symbol + " " + clause16.symbol);
+            Console.WriteLine("And the poor brother should rejoice in God's exaltation. And the rich brother should rejoice. Because he needs God. " +
+                "He will die like a grass flower. For the sun rose with the burning heat. And withered the grass. And the grass flower fell. And its beauty perished. so to the rich brother will die.");
+            Console.WriteLine(clause1.symbol + " " + clause2.symbol + " " + clause3.symbol + " " + clause11.symbol + " " + clause12.symbol + " " + clause13.symbol + " " + clause14.symbol + " " + clause15.symbol + " " + clause16.symbol);
 
 
 
@@ -489,7 +493,7 @@ namespace conlang_gen
             //The fisherwoman is fishing in the lake near her small house.
             nom = CreateNounPhrase("one who fishes", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
             verb = CreateVerbPhrase("fish", "", Tense.present, Modality.NULL, Aspect.continuous);
-            NounPhrase appendVerb = CreateNounPhrase("lake", Case.nominative, "", "in", Definiteness.definite, Plurality.singular);
+            appendVerb = CreateNounPhrase("lake", Case.nominative, "", "in", Definiteness.definite, Plurality.singular);
             NounPhrase appendVerb2 = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("house", Case.nominative), "small", "near", Definiteness.NULL, Plurality.NULL, Gender.feminine);
             Clause clause4 = CreateClause("", nom.symbol, "", verb.symbol + " " + appendVerb.symbol + " " + appendVerb2.symbol);
 
@@ -532,7 +536,7 @@ namespace conlang_gen
 
             using (StreamWriter sw = new StreamWriter(stream))
             {
-                //sw.WriteLine(seed + ": " + clause1.symbol + " " + clause2.symbol + " " + clause3.symbol + " " + clause11.symbol + " " + clause12.symbol + " " + clause13.symbol + " " + clause14.symbol + " " + clause15.symbol + " " + clause16.symbol);
+                sw.WriteLine(seed + ": " + clause1.symbol + " " + clause2.symbol + " " + clause3.symbol + " " + clause11.symbol + " " + clause12.symbol + " " + clause13.symbol + " " + clause14.symbol + " " + clause15.symbol + " " + clause16.symbol);
                 sw.WriteLine(seed + ": " + clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol);
             }
         }
