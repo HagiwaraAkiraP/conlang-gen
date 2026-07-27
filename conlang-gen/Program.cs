@@ -372,7 +372,7 @@ namespace conlang_gen
 
         static Random random1 = new Random();
         //static int seed = random1.Next();
-        static int seed = 1933752048;
+        static int seed = 575994456;
         static Random random = new Random(seed);
 
         //static Random random = new Random(118839579); //defined seed
@@ -494,7 +494,7 @@ namespace conlang_gen
             nom = CreateNounPhrase("one who fishes", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
             verb = CreateVerbPhrase("fish", "", Tense.present, Modality.NULL, Aspect.continuous);
             appendVerb = CreateNounPhrase("lake", Case.nominative, "", "in", Definiteness.definite, Plurality.singular);
-            NounPhrase appendVerb2 = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("house", Case.nominative), "small", "near", Definiteness.NULL, Plurality.NULL, Gender.feminine);
+            NounPhrase appendVerb2 = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("house", Case.nominative, "small"),"", "near", Definiteness.NULL, Plurality.NULL, Gender.feminine);
             Clause clause4 = CreateClause("", nom.symbol, "", verb.symbol + " " + appendVerb.symbol + " " + appendVerb2.symbol);
 
             //She caught nine fish.
@@ -3496,8 +3496,8 @@ namespace conlang_gen
             string verbPhraseOnset = "";
             string verbPhraseCoda = "";
             string verbPhraseNucleus = verb.symbol;
-            //construct the noun phrase
-            if (nounPhraseRules.adjectivePlacementPre && verbPhrase.adverb != null && verbPhrase.adverb != "")
+            //construct the verb phrase
+            if (verbPhraseRules.adverbPlacementPre && verbPhrase.adverb != null && verbPhrase.adverb != "")
             {
                 verbPhraseOnset += verbPhrase.adverb + " ";
             }
@@ -3607,7 +3607,7 @@ namespace conlang_gen
 
                 if (aux.symbol != "" && aux.symbol != null)
                 {
-                    if (nounPhraseRules.auxPlacementPre)
+                    if (verbPhraseRules.auxPlacementPre)
                     {
                         verbPhraseOnset += aux.symbol + " ";
                     }
@@ -3628,7 +3628,7 @@ namespace conlang_gen
 
                 if (aux.symbol != "" && aux.symbol != null)
                 {
-                    if (nounPhraseRules.auxPlacementPre)
+                    if (verbPhraseRules.auxPlacementPre)
                     {
                         verbPhraseOnset += aux.symbol + " ";
                     }
@@ -3662,7 +3662,7 @@ namespace conlang_gen
 
                 if (aux.symbol != "" && aux.symbol != null)
                 {
-                    if (nounPhraseRules.auxPlacementPre)
+                    if (verbPhraseRules.auxPlacementPre)
                     {
                         verbPhraseOnset += aux.symbol + " ";
                     }
