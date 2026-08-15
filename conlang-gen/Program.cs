@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Xml.Serialization;
+using System.Text.Json;
 
 namespace conlang_gen
 {
@@ -160,147 +161,217 @@ namespace conlang_gen
 
     struct Word()
     {
-        public string symbol = "";
-        public string meaning = "";
+        public string symbol { get; set; } = "";
+        public string meaning { get; set; } = "";
 
-        public WordType type;
+        public WordType type { get; set; }
     }
 
     struct Consonant()
     {
-        public string symbol = ""; //what symbol is used to represent this sound?
-        public string pairSymbol = ""; //what is the voiced/less pair
-        public bool voiced; //is this sound voiced or voiceless
-        public int ID = -1; //important as some consonants use the same symbol
-        public ConsonantType type;
+        public string symbol { get; set; } = ""; //what symbol is used to represent this sound?
+        public string pairSymbol { get; set; } = ""; //what is the voiced/less pair
+        public bool voiced { get; set; } //is this sound voiced or voiceless
+        public int ID { get; set; } = -1; //important as some consonants use the same symbol
+        public ConsonantType type { get; set; } //what type of consonant is this? (plosive, fricative, nasal, etc)
 
-        public float chance = 1.0f; //defaults to 100%, used to give a chance rarer sounds will be excluded
+        public float chance { get; set; } = 1.0f; //defaults to 100%, used to give a chance rarer sounds will be excluded
     };
 
     struct Vowel()
     {
-        public string symbol = "";
-        public string altSymbol = "";
+        public string symbol { get; set; } = "";
+        public string altSymbol { get; set; } = "";
     };
 
     struct VerbRules()
     {
         //tense
-        public bool past = false;
-        public bool notPast = false;
-        public bool present = false;
-        public bool future = false;
-        public bool notFuture = false;
+        public bool past { get; set; } = false;
+        public bool notPast { get; set; } = false;
+        public bool present { get; set; } = false;
+        public bool future { get; set; } = false;
+        public bool notFuture { get; set; } = false;
 
         //aspect
-        public bool continuous = false; //progressive
-        public bool perfective = false; //aorist
+        public bool continuous { get; set; } = false; //progressive
+        public bool perfective { get; set; } = false; //aorist
 
         //mood
-        public bool indicative = true; //always true
-        public bool conditional = false;
-        public bool obligative = false;
+        public bool indicative { get; set; } = true; //always true
+        public bool conditional { get; set; } = false;
+        public bool obligative { get; set; } = false;
 
         //evidentiality
-        public bool directKnowledge = false;
-        public bool inferential = false;
-        public bool hearsay = false;
+        public bool directKnowledge { get; set; } = false;
+        public bool inferential { get; set; } = false;
+        public bool hearsay { get; set; } = false;
     }
 
     struct NounRules()
     {
         //definiteness
-        public bool definite = false;
-        public bool indefinite = false;
+        public bool definite { get; set; } = false;
+        public bool indefinite { get; set; } = false;
 
         //pluralisation
-        public bool dual = false;
-        public bool plural = true; //always true
+        public bool dual { get; set; } = false;
+        public bool plural { get; set; } = true; //always true
 
         //noun class (gender)
-        public bool feminine = false;
-        public bool masculine = false;
-        public bool neuter = false;
+        public bool feminine { get; set; } = false;
+        public bool masculine { get; set; } = false;
+        public bool neuter { get; set; } = false;
 
         //cases
-        public bool nominative = true; //always true
-        public bool accusative = true; //always true
+        public bool nominative { get; set; } = true; //always true
+        public bool accusative { get; set; } = true; //always true
 
-        public bool possessive = true; //always true
+        public bool possessive { get; set; } = true; //always true
     }
 
     struct VerbPhraseRules() //this is very simplified verb phrase rules as the generator can only currently handle verb and noun phrases
     {
-        public bool auxPlacementPre;
-        public bool auxPlacementPost;
+        public void Randomise(int seed)
+        {   
+            Random random = new Random(seed);
+            auxPlacementPre = random.Next(0, 2) == 0;
+            adverbPlacementPre = random.Next(0, 2) == 0;
+        }
 
-        public bool adverbPlacementPre;
-        public bool adverbPlacementPost;
+        public bool auxPlacementPre { get; set; } 
+        public bool auxPlacementPost
+        {
+            get
+            {
+                return auxPlacementPre == false;
+            }
+
+            set
+            {
+                auxPlacementPre = !value;
+            }
+        }
+
+        public bool adverbPlacementPre { get; set; }
+        public bool adverbPlacementPost 
+        {
+            get
+            {
+                return adverbPlacementPre == false;
+            }
+
+            set
+            {
+                adverbPlacementPre = !value;
+            }
+        }
     }
 
     struct NounPhraseRules()
     {
-        public bool auxPlacementPre;
-        public bool auxPlacementPost;
+        public void Randomise(int seed)
+        {   
+            Random random = new Random(seed);
+            auxPlacementPre = random.Next(0, 2) == 0;
+            adjectivePlacementPre = random.Next(0, 2) == 0;
+            positionalPre = random.Next(0, 2) == 0;
+        }
 
-        public bool adjectivePlacementPre;
-        public bool adjectivePlacementPost;
+        public bool auxPlacementPre { get; set; }
+        public bool auxPlacementPost 
+        {
+            get
+            {
+                return auxPlacementPre == false;
+            }
 
-        public bool positionalPre;
-        public bool positionalPost;
+            set
+            {
+                auxPlacementPre = !value;
+            }
+        }
+
+        public bool adjectivePlacementPre { get; set; }
+        public bool adjectivePlacementPost 
+        {
+            get
+            {
+                return adjectivePlacementPre == false;
+            }
+
+            set
+            {
+                adjectivePlacementPre = !value;
+            }
+        }
+
+        public bool positionalPre { get; set; }
+        public bool positionalPost 
+        {
+            get
+            {
+                return positionalPre == false;
+            }
+
+            set
+            {
+                positionalPre = !value;
+            }
+        }
     }
 
     struct Pronoun()
     {
-        public POV pov;
-        public Plurality pluralType;
-        public Gender gender;
+        public POV pov { get; set; }
+        public Plurality pluralType { get; set; }
+        public Gender gender { get; set; }
     }
 
 
     struct Affix()
     {
-        public AffixType type;
-        public string symbol = "";
+        public AffixType type { get; set; }
+        public string symbol { get; set; } = "";
 
-        public List<GrammaticalMeaning> grammaticalMeanings = new List<GrammaticalMeaning>();
+        public List<GrammaticalMeaning> grammaticalMeanings { get; set; } = new List<GrammaticalMeaning>();
     }
 
     struct Auxillary()
     {
-        public string symbol = "";
+        public string symbol { get; set; } = "";
 
-        public List<GrammaticalMeaning> grammaticalMeanings = new List<GrammaticalMeaning>();
+        public List<GrammaticalMeaning> grammaticalMeanings { get; set; } = new List<GrammaticalMeaning>();
     }
 
     struct VerbPhrase()
     {
-        public string symbol = "";
+        public string symbol { get; set; } = "";
 
-        public string verb = "";
-        public string adverb = "";
+        public string verb { get; set; } = "";
+        public string adverb { get; set; } = "";
         //public List<string> adverbs = new List<string>();
     }
 
     struct NounPhrase()
     {
-        public string symbol = "";
+        public string symbol { get; set; } = "";
         public Case grammaticalCase;
 
-        public string noun = "";
-        public string positional = "";
-        public string adjective = "";
+        public string noun { get; set; } = "";
+        public string positional { get; set; } = "";
+        public string adjective { get; set; } = "";
         //public List<string> adjectives = new List<string>();
     }
 
     struct Clause()
     {
-        public string symbol = "";
+        public string symbol { get; set; } = "";
 
-        public string conjunction = "";
-        public string nominative;
-        public string accusative;
-        public string verbPhrase;
+        public string conjunction { get; set; } = "";
+        public string nominative { get; set; }
+        public string accusative { get; set; }
+        public string verbPhrase { get; set; }
     }
     
     internal class Program
@@ -379,26 +450,133 @@ namespace conlang_gen
         static List<List<Consonant>> syllableCodaRuleFourThird = new List<List<Consonant>>();
         static List<List<Consonant>> syllableCodaRuleFourFourth = new List<List<Consonant>>();
 
+        static string logfile;
+
+        public class CommandsType
+        {
+            public string generate_rules { get; set; }
+            public string save_rules { get; set; }
+            public string save_words { get; set; }
+            public string load_rules { get; set; }
+            public string load_words { get; set; }
+        }
         //
-        static void Main()
+        static void Main(string[] args)
         {
             Console.WriteLine("Hello World");
             Console.WriteLine("Seed: " + seed);
+            
+            Console.WriteLine(args.Length);
+            for (int i = 0; i < args.Length; i++)
+            {
+                Console.WriteLine(args[i]);
+            }
 
-            //phonology
-            CreateSoundInventory();
-            CreateSyllableRules();
-            CreatePhonotacticWordRules();
+            string commandfile = args[0];
+            logfile = args[1];
 
-            //morphology & syntax
-            CreateVerbRules();
-            CreateNounRules();
+            //FileStream logstream = new FileStream(logfile, FileMode.Append);
 
-            CreateVerbPhraseRules();
-            CreateNounPhraseRules();
-            CreateWordOrderRules();
+            //Commands item = JsonFileReader.Read<Commands>(commandfile);
+            string text = File.ReadAllText(commandfile);
+            CommandsType commands = JsonSerializer.Deserialize<CommandsType>(text);            
+            
+            // check commands are valid
+            if(commands == null)
+            {
+                Log("Error: commands.json is empty or invalid.");
+                return;
+            }
 
-            FileStream stream = new FileStream("C:\\Users\\akira\\Documents\\GitHub\\conlang-gen\\conlang-gen\\results\\results.txt", FileMode.Append);
+            // if we are saving rules, check we are not overwriting and existing rule file
+            if(commands.save_rules != "")
+            {
+                string filename = commands.save_rules + ".rules.json";
+                if(File.Exists(filename))
+                {
+                    Log("Error: The specified rules file already exists.");
+                    return;
+                }
+            }
+
+            // if we are saving words, check we are not overwriting and existing word file
+            if(commands.save_words != "")
+            {
+                string filename = commands.save_words + ".words.json";
+                if(File.Exists(filename))
+                {
+                    Log("Error: The specified words file already exists.");
+                    return;
+                }
+            }
+
+            if(commands.generate_rules == "yes")
+            {
+                //phonology
+                CreateSoundInventory();
+                CreateSyllableRules();
+                CreatePhonotacticWordRules();
+
+                //morphology & syntax
+                CreateVerbRules();
+                CreateNounRules();
+
+                CreateVerbPhraseRules();
+                CreateNounPhraseRules();
+                CreateWordOrderRules();
+
+                // save the new language..!
+                if(commands.save_rules != "")
+                {
+                    SaveLanguageRules(commands.save_rules);
+                }
+            }
+            else if(commands.load_rules != "")
+            {
+                // we are loading a language
+                LoadLanguageRules(commands.load_rules);
+            }
+            else
+            {
+                Log("Error: generate_rules and load_rules cannot both be no.");
+                return;
+            }
+
+            if(commands.load_words != "")
+            {
+                // we are loading some words
+                // if we load words that don't match a loaded language rule set 
+                // e.g. we load a different rule set, or we generate a new rule set,
+                // then we will have some foreign words in out output...!
+                LoadLanguageWords(commands.load_words);
+            }
+
+            string rules = commands.save_rules != "" ? commands.save_rules : commands.generate_rules == "yes" ? "NEW" : commands.load_rules;
+            string words = commands.save_words != "" ? commands.save_words : commands.load_words;
+            //sentences
+            Log("S:" + seed + ", R:" + rules + ", W:" + words + ", " + BrothersSentence());
+            Log("S:" + seed + ", R:" + rules + ", W:" + words + ", " + FisherwomanSentence());
+
+            if(commands.save_words != "")
+            {
+                SaveLanguageWords(commands.save_words);
+            }
+        }
+
+        static void Log(string message)
+        {
+            if(logfile != null)
+            {
+                using (StreamWriter log = File.AppendText(logfile))
+                {
+                    log.WriteLine(message);
+                }
+            }
+            Console.WriteLine(message);
+        }
+
+        static string BrothersSentence()
+        {
 
             //creating
             //CreateWord("dog", WordType.noun, false);
@@ -430,22 +608,25 @@ namespace conlang_gen
 
             Console.WriteLine();
             Console.WriteLine("And the poor brother should rejoice in God's exaltation. And the rich brother should rejoice. Because he needs God.");
-            Console.WriteLine(clause1.symbol + " " + clause2.symbol + " " + clause3.symbol);
+            string sentence = clause1.symbol + " " + clause2.symbol + " " + clause3.symbol;
+            Console.WriteLine(sentence);
+            return sentence;
+        }
 
-
-
+        static string FisherwomanSentence()
+        {
 
 
             //The fisherwoman is fishing in the lake near her house.
-            nom = CreateNounPhrase("one who fishes", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
-            verb = CreateVerbPhrase("fish", "", Tense.present, Modality.NULL, Aspect.continuous);
+            NounPhrase nom = CreateNounPhrase("one who fishes", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
+            VerbPhrase verb = CreateVerbPhrase("fish", "", Tense.present, Modality.NULL, Aspect.continuous);
             NounPhrase appendVerb = CreateNounPhrase("lake", Case.nominative, "", "in", Definiteness.definite, Plurality.singular);
             NounPhrase appendVerb2 = CreatePossessiveNounPhrase("third person pronoun", Case.accusative, CreateNounPhrase("house", Case.nominative), "small", "near", Definiteness.NULL, Plurality.NULL, Gender.feminine);
-            Clause clause4 = CreateClause("", nom.symbol, acc.symbol, verb.symbol + " " + appendVerb.symbol + " " + appendVerb2.symbol);
+            Clause clause4 = CreateClause("", nom.symbol, "", verb.symbol + " " + appendVerb.symbol + " " + appendVerb2.symbol);
 
             //She caught nine fish.
             nom = CreateNounPhrase("third person pronoun", Case.nominative, "", "", Definiteness.definite, Plurality.singular, Gender.feminine, false);
-            acc = CreateNounPhrase("fish", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.feminine, false);
+            NounPhrase acc = CreateNounPhrase("fish", Case.nominative, "", "", Definiteness.NULL, Plurality.singular, Gender.feminine, false);
             verb = CreateVerbPhrase("catch", "", Tense.past);
             Clause clause5 = CreateClause("", nom.symbol, acc.symbol, verb.symbol);
 
@@ -478,12 +659,129 @@ namespace conlang_gen
 
             Console.WriteLine();
             Console.WriteLine("The fisherwoman is fishing in the lake near her house. She caught nine fish. Three were rotting. Five were aberrant. One was healthy. The fisherwoman must catch a larger amount of fish. Or her children will starve.");
-            Console.WriteLine(clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol);
-            
-            using (StreamWriter sw = new StreamWriter(stream))
+            string sentence = clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol;
+            Console.WriteLine(sentence);
+            return sentence;
+
+        }            
+
+        struct LanguageRules
+        {
+            public LanguageRules(){}
+            public int seed { get; set; } = Program.seed;
+            public List<Consonant> consonantInventory { get; set; } = Program.consonantInventory;
+            public List<Vowel> vowelInventory { get; set; } = Program.vowelInventory;
+            public int onsetLimit { get; set; } = Program.onsetLimit;
+            public int codaLimit { get; set; } = Program.codaLimit;
+            public List<Affix> affixes { get; set; } = Program.affixes;
+            public List<Auxillary> auxillaries { get; set; } = Program.auxillaries;
+            public VerbRules verbRules { get; set; } = Program.verbRules;
+            public NounRules nounRules { get; set; } = Program.nounRules;
+            public VerbPhraseRules verbPhraseRules { get; set; } = Program.verbPhraseRules;
+            public NounPhraseRules nounPhraseRules { get; set; } = Program.nounPhraseRules;
+            public WordOrder wordOrder { get; set; } = Program.wordOrder;
+
+            public void ApplyToProgram()
             {
-                sw.WriteLine(seed + ": " + clause1.symbol + " " + clause2.symbol + " " + clause3.symbol);
-                sw.WriteLine(seed + ": " + clause4.symbol + " " + clause5.symbol + " " + clause6.symbol + " " + clause7.symbol + " " + clause8.symbol + " " + clause9.symbol + " " + clause10.symbol);
+                Program.seed = this.seed;
+                Program.consonantInventory = this.consonantInventory;
+                Program.vowelInventory = this.vowelInventory;
+                Program.onsetLimit = this.onsetLimit;
+                Program.codaLimit = this.codaLimit;
+                Program.affixes = this.affixes;
+                Program.auxillaries = this.auxillaries;
+                Program.verbRules = this.verbRules;
+                Program.nounRules = this.nounRules;
+                Program.verbPhraseRules = this.verbPhraseRules;
+                Program.nounPhraseRules = this.nounPhraseRules;
+                Program.wordOrder = this.wordOrder;
+            }
+        };
+        struct LanguageWords
+        {
+            public LanguageWords(){}
+
+            public List<Word> nouns { get; set; } = Program.nouns;
+            public List<Word> pronouns { get; set; } = Program.pronouns;
+            public List<Word> propernouns { get; set; } = Program.propernouns;
+            public List<Word> verbs { get; set; } = Program.verbs;
+            public List<Word> conjunctions { get; set; } = Program.conjunctions;
+            public List<Word> adverbs { get; set; } = Program.adverbs;
+            public List<Word> adjectives { get; set; } = Program.adjectives;
+            public List<Word> positionals { get; set; } = Program.positionals;
+
+            public void ApplyToProgram()
+            {
+                Program.nouns = this.nouns;
+                Program.pronouns = this.pronouns;
+                Program.propernouns = this.propernouns;
+                Program.verbs = this.verbs;
+                Program.conjunctions = this.conjunctions;
+                Program.adverbs = this.adverbs;
+                Program.adjectives = this.adjectives;
+                Program.positionals = this.positionals;
+            }
+        };
+
+        static void LoadLanguageRules(string name)
+        {
+            string filename = name + ".rules.json";
+
+            if (!File.Exists(filename))
+            {
+                Log("Error: " + filename + " does not exist.");
+                return;
+            }
+
+            using (FileStream fs = new FileStream(filename, FileMode.Open))
+            {
+                LanguageRules languageRules = JsonSerializer.Deserialize<LanguageRules>(fs);
+                // Apply the loaded rules to the program
+                languageRules.ApplyToProgram();
+            }
+        }
+
+        static void LoadLanguageWords(string name)
+        {
+            string filename = name + ".words.json";
+
+            if (!File.Exists(filename))
+            {
+                Log("Error: " + filename + " does not exist.");
+                return;
+            }
+
+            using (FileStream fs = new FileStream(filename, FileMode.Open))
+            {
+                LanguageWords languageWords = JsonSerializer.Deserialize<LanguageWords>(fs);
+                // Apply the loaded words to the program
+                languageWords.ApplyToProgram();
+            }
+        }
+
+        static void SaveLanguageRules(string name)
+        {
+            var pretty = new JsonSerializerOptions { WriteIndented = true };
+            string filename = name + ".rules.json";
+
+            LanguageRules languageRules = new LanguageRules();
+
+            using (FileStream fs = new FileStream(filename, FileMode.Create))
+            {
+                JsonSerializer.Serialize<LanguageRules>(fs, languageRules, pretty);
+            }
+        }
+        
+        static void SaveLanguageWords(string name)
+        {
+            var pretty = new JsonSerializerOptions { WriteIndented = true };
+            string filename = name + ".words.json";
+
+            LanguageWords languageWords = new LanguageWords();
+
+            using (FileStream fs = new FileStream(filename, FileMode.Create))
+            {
+                JsonSerializer.Serialize<LanguageWords>(fs, languageWords, pretty);
             }
         }
 
@@ -2414,8 +2712,10 @@ namespace conlang_gen
         {
             Console.WriteLine();
 
-            OneOrOther(ref verbPhraseRules.auxPlacementPre, ref verbPhraseRules.auxPlacementPost);
-            OneOrOther(ref verbPhraseRules.adverbPlacementPre, ref verbPhraseRules.adverbPlacementPost);
+            //OneOrOther( ref verbPhraseRules.auxPlacementPre,  ref verbPhraseRules.auxPlacementPost);
+            //OneOrOther( ref verbPhraseRules.adverbPlacementPre,  ref verbPhraseRules.adverbPlacementPost);
+
+            verbPhraseRules.Randomise(seed);
 
             if (verbPhraseRules.auxPlacementPre)
             {
@@ -2435,7 +2735,7 @@ namespace conlang_gen
                 Console.WriteLine("This language places adverbs AFTER the verb.");
             }
 
-            void OneOrOther(ref bool one, ref bool other)
+            /*void OneOrOther( ref bool one,  ref bool other)
             {
                 if (random.Next(0, 2) == 0)
                 {
@@ -2447,16 +2747,17 @@ namespace conlang_gen
                     one = false;
                     other = true;
                 }
-            }
+            }*/
         }
 
         static void CreateNounPhraseRules()
         {
             Console.WriteLine();
 
-            OneOrOther(ref nounPhraseRules.auxPlacementPre, ref nounPhraseRules.auxPlacementPost);
-            OneOrOther(ref nounPhraseRules.adjectivePlacementPre, ref nounPhraseRules.adjectivePlacementPost);
-            OneOrOther(ref nounPhraseRules.positionalPre, ref nounPhraseRules.positionalPost);
+            //OneOrOther( nounPhraseRules.auxPlacementPre,  nounPhraseRules.auxPlacementPost);
+            //OneOrOther( nounPhraseRules.adjectivePlacementPre,  nounPhraseRules.adjectivePlacementPost);
+            //OneOrOther( nounPhraseRules.positionalPre,  nounPhraseRules.positionalPost);
+            nounPhraseRules.Randomise(seed);
 
             if(nounPhraseRules.auxPlacementPre)
             {
@@ -2485,7 +2786,7 @@ namespace conlang_gen
                 Console.WriteLine("This language places positionals AFTER the noun.");
             }
 
-            void OneOrOther(ref bool one, ref bool other)
+            /*void OneOrOther( bool one,  bool other)
             {
                 if (random.Next(0, 2) == 0)
                 {
@@ -2497,7 +2798,7 @@ namespace conlang_gen
                     one = false;
                     other = true;
                 }
-            }
+            }*/
         }
 
         static void CreateWordOrderRules()
