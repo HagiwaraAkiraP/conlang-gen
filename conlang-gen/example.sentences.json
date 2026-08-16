@@ -1,0 +1,56 @@
+{
+	"sentences": [{
+		"translation": "The fisherwoman fishes in the lake near her house",
+		"clauses": [{
+			"conjunctionMeaning": "",
+			"nominative": [{
+				"meaning": "one who fishes",
+				"grammaticalCase": "nominative",
+				"adjectiveMeaning": "",
+				"positionalMeaning": "",
+				"definiteness": "definite",
+				"plurality": "singular",
+				"gender": "feminine",
+				"possessive": false
+			}],
+			"accusative": [],
+			"verbPhrase": {
+				"meaning": "fish",
+				"adverbMeaning": "",
+				"tense": "present",
+				"modality": "NULL",
+				"aspect": "continuous",
+				"appendations": [[{
+					"meaning": "lake",
+					"grammaticalCase": "nominative",
+					"adjectiveMeaning": "",
+					"positionalMeaning": "in",
+					"definiteness": "definite",
+					"plurality": "singular",
+					"gender": "neuter",
+					"possessive": false
+				}],
+				[{
+					"meaning": "third person pronoun",
+					"grammaticalCase": "accusative",
+					"adjectiveMeaning": "small",
+					"positionalMeaning": "near",
+					"definiteness": "NULL",
+					"plurality": "NULL",
+					"gender": "feminine",
+					"possessive": false
+				},
+				{
+					"meaning": "house",
+					"grammaticalCase": "nominative",
+					"adjectiveMeaning": "",
+					"positionalMeaning": "",
+					"definiteness": "NULL",
+					"plurality": "NULL",
+					"gender": "NULL",
+					"possessive": false
+				}]]
+			}
+		}]
+	}]
+}

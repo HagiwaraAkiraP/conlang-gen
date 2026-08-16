@@ -4,7 +4,10 @@
     "save_rules": "",
 
     "load_words": "Test2",
-    "save_words": ""
+    "save_words": "",
+
+    "generate_test_sentences": "yes",
+    "load_sentences": "example"
 
 
 }
