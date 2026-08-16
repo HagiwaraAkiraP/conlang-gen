@@ -374,7 +374,7 @@ namespace conlang_gen
         public string verbPhrase { get; set; }
     }
     
-    internal class Program
+    internal partial class Program
     {
         static Random random1 = new Random();
         static int seed = random1.Next();
@@ -456,9 +456,11 @@ namespace conlang_gen
         {
             public string generate_rules { get; set; }
             public string save_rules { get; set; }
-            public string save_words { get; set; }
             public string load_rules { get; set; }
+            public string save_words { get; set; }
             public string load_words { get; set; }
+            public string generate_test_sentences { get; set; }
+            public string load_sentences { get; set; }
         }
         //
         static void Main(string[] args)
@@ -553,9 +555,18 @@ namespace conlang_gen
 
             string rules = commands.save_rules != "" ? commands.save_rules : commands.generate_rules == "yes" ? "NEW" : commands.load_rules;
             string words = commands.save_words != "" ? commands.save_words : commands.load_words;
+            
             //sentences
-            Log("S:" + seed + ", R:" + rules + ", W:" + words + ", " + BrothersSentence());
-            Log("S:" + seed + ", R:" + rules + ", W:" + words + ", " + FisherwomanSentence());
+            if(commands.generate_test_sentences == "yes")
+            {
+                Log("S:" + seed + ", R:" + rules + ", W:" + words + ", " + BrothersSentence());
+                Log("S:" + seed + ", R:" + rules + ", W:" + words + ", " + FisherwomanSentence());
+            }
+
+            if(commands.load_sentences != "")
+            {
+                LoadSentences(commands.load_sentences);
+            }
 
             if(commands.save_words != "")
             {
@@ -574,7 +585,6 @@ namespace conlang_gen
             }
             Console.WriteLine(message);
         }
-
         static string BrothersSentence()
         {
 
@@ -664,6 +674,7 @@ namespace conlang_gen
             return sentence;
 
         }            
+
 
         struct LanguageRules
         {
