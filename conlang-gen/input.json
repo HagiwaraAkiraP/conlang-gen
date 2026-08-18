@@ -1,0 +1,45 @@
+{
+	"sentences": [{
+		"translation": "",
+		"clauses": [{
+			"conjunctionMeaning": "",
+			"nominative": [{
+				"meaning": "",
+				"grammaticalCase": "nominative | accusative",
+				"adjectiveMeaning": "",
+				"positionalMeaning": "",
+				"definiteness": "definite | indefinite",
+				"plurality": "singular | plural",
+				"gender": "feminine | masculine | neuter",
+				"possessive": false
+			}],
+			"accusative": [{
+				"meaning": "",
+				"grammaticalCase": "nominative | accusative",
+				"adjectiveMeaning": "",
+				"positionalMeaning": "",
+				"definiteness": "definite | indefinite",
+				"plurality": "singular | plural",
+				"gender": "feminine | masculine | neuter",
+				"possessive": false
+			}],
+			"verbPhrase": {
+				"meaning": "",
+				"adverbMeaning": "",
+				"tense": "present | past | future | notPast | notFuture | NULL",
+				"modality": "indicative | conditional | obligative | NULL",
+				"aspect": "continuous | perfective | NULL",
+				"appendations": [[{
+					"meaning": "",
+					"grammaticalCase": "nominative | accusative",
+					"adjectiveMeaning": "",
+					"positionalMeaning": "",
+					"definiteness": "definite | indefinite",
+					"plurality": "singular | plural",
+					"gender": "feminine | masculine | neuter",
+					"possessive": false
+				}]]
+			}
+		}]
+	}]
+}
