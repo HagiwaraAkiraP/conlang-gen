@@ -99,21 +99,11 @@ def _phrase_gender(token):
         "hers": "feminine",
         "it": "neuter",
         "its": "neuter",
-        "they": "neuter",
-        "them": "neuter",
-        "their": "neuter",
-        "we": "neuter",
-        "i": "neuter",
-        "you": "neuter",
     }
     text = token.text.lower()
     if text in pronoun_map:
         return pronoun_map[text]
-    if token.pos_ == "PRON":
-        return "neuter"
-    if token.pos_ in {"NOUN", "PROPN"}:
-        return "neuter"
-    return "neuter"
+    return "NULL"
 
 
 def _phrase_definiteness(token):
@@ -126,7 +116,7 @@ def _phrase_definiteness(token):
             return "definite"
         if child.dep_ == "det" and child.text.lower() in {"a", "an", "some", "any"}:
             return "indefinite"
-    return "indefinite"
+    return "NULL"
 
 
 def _phrase_plurality(token):
@@ -145,10 +135,15 @@ def _phrase_plurality(token):
 
 
 def _phrase_from_token(token, grammatical_case, positional_meaning=""):
+    adjective_meaning = " ".join(
+        _lemma_value(child)
+        for child in token.children
+        if child.dep_ == "amod"
+    )
     return {
         "meaning": _lemma_value(token),
         "grammaticalCase": grammatical_case,
-        "adjectiveMeaning": "",
+        "adjectiveMeaning": adjective_meaning,
         "positionalMeaning": positional_meaning,
         "definiteness": _phrase_definiteness(token),
         "plurality": _phrase_plurality(token),
@@ -176,7 +171,7 @@ def _collect_phrase_entries(head_token, grammatical_case, positional_meaning="")
 
     phrase_entries = []
     for token in pronouns:
-        phrase_entries.append(_phrase_from_token(token, grammatical_case, positional_meaning))
+        phrase_entries.append(_phrase_from_token(token, grammatical_case))
     for token in nouns:
         phrase_entries.append(_phrase_from_token(token, grammatical_case, positional_meaning))
 
@@ -266,7 +261,7 @@ def doc_to_cg_json(doc) -> Dict:
             if child.dep_ == "prep":
                 prep_objects = [grandchild for grandchild in child.children if grandchild.dep_ in {"pobj", "obj", "dobj", "nmod"}]
                 for grandchild in sorted(prep_objects, key=lambda t: t.i):
-                    phrase_entries = _collect_phrase_entries(grandchild, "accusative", positional_meaning=child.text.lower())
+                    phrase_entries = _collect_phrase_entries(grandchild, "nominative", positional_meaning=child.text.lower())
                     if phrase_entries:
                         appendations.append(phrase_entries)
 
@@ -314,13 +309,14 @@ def main():
     json_text = json.dumps(out, ensure_ascii=False, indent=2)
     print(json_text)
 
-    if args.visualize:
-        spacy.displacy.serve(doc, style="dep")
-
     if args.output:
         with open(args.output, "w", encoding="utf-8") as f:
             f.write(json_text)
             f.write("\n")
+
+    if args.visualize:
+        spacy.displacy.serve(doc, style="dep")
+
 
 if __name__ == "__main__":
     main()

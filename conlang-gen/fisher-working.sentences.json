@@ -1,0 +1,68 @@
+{
+  "sentences": [
+    {
+      "translation": "The fisherwoman fishes in the lake near her small house",
+      "clauses": [
+        {
+          "conjunctionMeaning": "",
+          "nominative": [
+            {
+              "meaning": "one who fishes",
+              "grammaticalCase": "nominative",
+              "adjectiveMeaning": "",
+              "positionalMeaning": "",
+              "definiteness": "definite",
+              "plurality": "singular",
+              "gender": "feminine",
+              "possessive": false
+            }
+          ],
+          "accusative": [],
+          "verbPhrase": {
+            "meaning": "fish",
+            "adverbMeaning": "",
+            "tense": "present",
+            "modality": "indicative",
+            "aspect": "NULL",
+            "appendations": [
+              [
+                {
+                  "meaning": "lake",
+                  "grammaticalCase": "nominative",
+                  "adjectiveMeaning": "",
+                  "positionalMeaning": "in",
+                  "definiteness": "definite",
+                  "plurality": "singular",
+                  "gender": "NULL",
+                  "possessive": false
+                }
+              ],
+              [
+                {
+                  "meaning": "third person pronoun",
+                  "grammaticalCase": "nominative",
+                  "adjectiveMeaning": "",
+                  "positionalMeaning": "",
+                  "definiteness": "definite",
+                  "plurality": "singular",
+                  "gender": "feminine",
+                  "possessive": true
+                },
+                {
+                  "meaning": "house",
+                  "grammaticalCase": "nominative",
+                  "adjectiveMeaning": "small",
+                  "positionalMeaning": "near",
+                  "definiteness": "NULL",
+                  "plurality": "singular",
+                  "gender": "NULL",
+                  "possessive": false
+                }
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

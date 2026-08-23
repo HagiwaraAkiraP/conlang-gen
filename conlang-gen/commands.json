@@ -1,5 +1,5 @@
 {
-    "generate_rules": "yes",
+    "generate_rules": "no",
     "load_rules": "Test",
     "save_rules": "",
 
@@ -7,7 +7,7 @@
     "save_words": "",
 
     "generate_test_sentences": "yes",
-    "load_sentences": "example"
+    "load_sentences": "fisher-working"
 
 
 }
